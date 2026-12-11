@@ -54,20 +54,30 @@
        CUSTOM ELECTRON DRAGGABLE TITLE BAR (RIGHT-SIDE CONTROLS)
        ========================================================================== */
     .custom-titlebar {
-      height: 34px;
-      background-color: var(--prime-cream-deep);
-      border-bottom: 1px solid #DFD8C0;
-      display: flex;
-      flex-direction: row-reverse; /* Controls on RIGHT, Title on LEFT */
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 0 0 14px;
-      -webkit-app-region: drag;
-      user-select: none;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 9000;
-    }
+  display: none; /* Hidden in regular browsers */
+  height: 32px;
+  background-color: #FAF7EB;
+  border-bottom: 1px solid #E2DCC8;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 0 12px;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.app-shell {
+  height: 100vh; /* Full height in browser */
+}
+
+/* Only show the custom title bar when running inside Electron */
+body.is-electron .custom-titlebar {
+  display: flex;
+}
+
+body.is-electron .app-shell {
+  height: calc(100vh - 32px);
+}
 
     .custom-title {
       display: inline-flex;
@@ -2871,6 +2881,25 @@
         if (fn) fn();
       });
     })();
+
+    const isElectron = typeof window !== 'undefined' && typeof window.require === 'function';
+
+  if (isElectron) {
+    document.body.classList.add('is-electron');
+    const { ipcRenderer } = window.require('electron');
+
+    document.getElementById('btn-min')?.addEventListener('click', () => {
+      ipcRenderer.send('window-minimize');
+    });
+
+    document.getElementById('btn-max')?.addEventListener('click', () => {
+      ipcRenderer.send('window-maximize');
+    });
+
+    document.getElementById('btn-close')?.addEventListener('click', () => {
+      ipcRenderer.send('window-close');
+    });
+  }
   </script>
 
 </body>
