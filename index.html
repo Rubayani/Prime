@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برايم | نظام الموارد البشرية — جميع الشاشات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       PRIME (برايم) DESIGN 1 — CLASSIC BRAND FOREST TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --prime-green: #0D542E;
+      --prime-green-dark: #083B20;
+      --prime-green-mid: #146E3E;
+      --prime-green-soft: #E7F3EC;
+      --prime-amber: #FDB813;
+      --prime-amber-hover: #E8A608;
+      --prime-amber-soft: #FEF5DC;
+      --prime-cream: #FAF7EB;
+      --prime-cream-deep: #F2EDD8;
+      --prime-white: #FFFFFF;
+      --prime-ink: #0B3A21;
+      --prime-muted: #5A7063;
+      --prime-border: #DFD9C3;
+      --prime-danger: #C8332B;
+      --prime-danger-soft: #FDECEC;
+      --prime-success: #137A42;
+      --prime-success-soft: #E3F6EC;
+      --prime-warning: #B47800;
+      --prime-warning-soft: #FFF4D6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'IBM Plex Sans Arabic', 'Cairo', Tahoma, sans-serif;
+      background: var(--prime-cream);
+      color: var(--prime-ink);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       CUSTOM ELECTRON DRAGGABLE TITLE BAR (RIGHT-SIDE CONTROLS)
+       ========================================================================== */
+    .custom-titlebar {
+      height: 34px;
+      background-color: var(--prime-cream-deep);
+      border-bottom: 1px solid #DFD8C0;
+      display: flex;
+      flex-direction: row-reverse; /* Controls on RIGHT, Title on LEFT */
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 0 0 14px;
+      -webkit-app-region: drag;
+      user-select: none;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 9000;
+    }
+
+    .custom-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--prime-green-dark);
+      -webkit-app-region: drag;
+    }
+
+    .win-badge {
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      background: var(--prime-green);
+      color: var(--prime-amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 1px 2px rgba(8, 59, 32, 0.25);
+    }
+
+    .custom-controls {
+      display: flex;
+      flex-direction: row-reverse; /* Order: Close on outer-right, Max middle, Min inner */
+      align-items: stretch;
+      height: 100%;
+      -webkit-app-region: no-drag;
+      position: relative;
+      z-index: 9999;
+    }
+
+    .custom-controls button {
+      -webkit-app-region: no-drag;
+      pointer-events: auto;
+      border: none;
+      background: transparent;
+      width: 46px;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--prime-green-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      outline: none;
+    }
+
+    #btn-min:hover,
+    #btn-max:hover {
+      background-color: rgba(13, 84, 46, 0.14);
+      color: var(--prime-green);
+    }
+
+    #btn-min:active,
+    #btn-max:active {
+      background-color: rgba(13, 84, 46, 0.24);
+    }
+
+    #btn-close:hover {
+      background-color: #C62828;
+      color: #FFFFFF;
+    }
+
+    #btn-close:active {
+      background-color: #A31D1D;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       APP FRAME & SHELL
+       ========================================================================== */
+    .app-frame {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--prime-cream);
+    }
+
+    .app-shell {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 34px);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       RIGHT BRAND SIDEBAR (DEEP FOREST GREEN #0D542E)
+       ========================================================================== */
+    .sidebar {
+      width: 235px;
+      background: var(--prime-green);
+      color: var(--prime-cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-left: 1px solid var(--prime-green-dark);
+      overflow-y: auto;
+    }
+
+    .brand-box {
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 2px solid var(--prime-amber);
+      background: rgba(8, 59, 32, 0.35);
+    }
+
+    .brand-sub {
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--prime-cream);
+      letter-spacing: 0.2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+      gap: 2px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: right;
+      padding: 9.5px 20px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #E3EFE8;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, padding-right 0.15s ease;
+      user-select: none;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      padding-right: 24px;
+    }
+
+    .nav-btn:active {
+      background: rgba(253, 184, 19, 0.24);
+    }
+
+    .nav-btn.is-active {
+      background: var(--prime-cream);
+      color: var(--prime-green-dark);
+      box-shadow: inset -5px 0 0 var(--prime-amber);
+      font-weight: 800;
+      padding-right: 20px;
+    }
+
+    /* Sidebar Footer */
+    .sb-foot {
+      padding: 11px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .save-note {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      min-height: 17px;
+      color: #B8D4C4;
+      transition: color 0.2s ease;
+    }
+
+    .save-note.has-unsaved {
+      color: var(--prime-amber);
+    }
+
+    .sb-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 7px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sb-btn:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sb-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-sb-save {
+      background: var(--prime-amber);
+      color: var(--prime-green-dark);
+    }
+
+    .btn-sb-exit {
+      background: var(--prime-danger);
+      color: #FFFFFF;
+    }
+
+    .sb-icons {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 3px;
+    }
+
+    .circle-ico {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .circle-ico:hover {
+      transform: scale(1.1);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE & 11 VIEWS
+       ========================================================================== */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--prime-cream);
+      overflow-y: auto;
+    }
+
+    .view-screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 16px 22px;
+      gap: 13px;
+    }
+
+    .view-screen.is-visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       SHARED COMPONENTS (HEADERS, BUTTONS, KPI CARDS, TABLES, DRAWERS)
+       ========================================================================== */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .accent-bar {
+      width: 5px;
+      height: 27px;
+      background: var(--prime-green);
+      border-radius: 3px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .accent-bar::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 5px;
+      height: 8px;
+      background: var(--prime-amber);
+      border-radius: 3px;
+    }
+
+    .page-h1 {
+      font-family: 'Cairo', sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--prime-green-dark);
+      line-height: 1.2;
+    }
+
+    .page-sub {
+      font-size: 11.5px;
+      color: var(--prime-muted);
+      padding-right: 15px;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      border-radius: 8px;
+      padding: 7px 15px;
+      height: 35px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1.5px solid transparent;
+      transition: transform 0.12s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      user-select: none;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-green {
+      background: var(--prime-green);
+      color: var(--prime-white);
+      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.22);
+    }
+
+    .btn-green:hover {
+      background: var(--prime-green-mid);
+      box-shadow: 0 4px 10px rgba(13, 84, 46, 0.3);
+    }
+
+    .btn-dark-green {
+      background: var(--prime-green-dark);
+      color: var(--prime-cream);
+      box-shadow: 0 2px 6px rgba(8, 59, 32, 0.25);
+    }
+
+    .btn-dark-green:hover {
+      background: var(--prime-green);
+    }
+
+    .btn-amber {
+      background: var(--prime-amber);
+      color: var(--prime-green-dark);
+      box-shadow: 0 2px 6px rgba(253, 184, 19, 0.28);
+    }
+
+    .btn-amber:hover {
+      background: var(--prime-amber-hover);
+      box-shadow: 0 4px 10px rgba(253, 184, 19, 0.38);
+    }
+
+    .btn-danger {
+      background: var(--prime-danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-outline {
+      background: var(--prime-white);
+      color: var(--prime-green-dark);
+      border-color: var(--prime-border);
+    }
+
+    .btn-outline:hover {
+      background: var(--prime-cream-deep);
+      border-color: var(--prime-green);
+    }
+
+    .btn-muted {
+      background: var(--prime-cream-deep);
+      color: var(--prime-muted);
+      border-color: var(--prime-border);
+    }
+
+    .btn-muted:hover {
+      color: var(--prime-green-dark);
+      border-color: var(--prime-green);
+      background: var(--prime-amber-soft);
+    }
+
+    .btn-muted.is-ready {
+      background: var(--prime-white);
+      color: var(--prime-green-dark);
+      border-color: var(--prime-green);
+    }
+
+    .btn-muted.is-ready:hover {
+      background: var(--prime-green);
+      color: var(--prime-white);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--prime-white);
+      border: 1px solid var(--prime-border);
+      border-top: 4px solid var(--prime-green);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(13, 84, 46, 0.08);
+    }
+
+    .kpi-card.top-amber { border-top-color: var(--prime-amber); }
+    .kpi-card.top-red { border-top-color: var(--prime-danger); }
+    .kpi-card.top-muted { border-top-color: var(--prime-muted); }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .kpi-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ico-green { background: var(--prime-green-soft); color: var(--prime-green); }
+    .ico-amber { background: var(--prime-amber-soft); color: var(--prime-warning); }
+    .ico-red   { background: var(--prime-danger-soft); color: var(--prime-danger); }
+
+    .kpi-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--prime-muted);
+    }
+
+    .kpi-val {
+      font-family: 'Cairo', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--prime-green-dark);
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .kpi-val.c-green { color: var(--prime-green); }
+    .kpi-val.c-amber { color: #C48200; }
+    .kpi-val.c-red   { color: var(--prime-danger); }
+    .kpi-val.c-muted { color: var(--prime-muted); }
+
+    .kpi-foot {
+      font-size: 11px;
+      color: var(--prime-muted);
+      font-weight: 600;
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      right: 11px;
+      width: 15px;
+      height: 15px;
+      color: var(--prime-muted);
+      pointer-events: none;
+    }
+
+    .ctrl-input,
+    .ctrl-select {
+      height: 35px;
+      background: var(--prime-white);
+      border: 1px solid var(--prime-border);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--prime-ink);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-box .ctrl-input {
+      width: 100%;
+      padding-right: 34px;
+    }
+
+    .ctrl-select {
+      min-width: 145px;
+      cursor: pointer;
+    }
+
+    .ctrl-input:focus,
+    .ctrl-select:focus {
+      border-color: var(--prime-green);
+      box-shadow: 0 0 0 3px rgba(13, 84, 46, 0.1);
+    }
+
+    /* Workspace: Data Table + Left Detail Drawer */
+    .workspace-split {
+      display: flex;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .table-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .table-card {
+      background: var(--prime-white);
+      border: 1px solid var(--prime-border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      width: 100%;
+      flex: 1;
+    }
+
+    table.prime-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    table.prime-tbl thead tr {
+      background: var(--prime-green);
+      color: var(--prime-cream);
+      border-bottom: 2px solid var(--prime-amber);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    table.prime-tbl th {
+      padding: 9px 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    table.prime-tbl td {
+      padding: 6.5px 10px;
+      border-bottom: 1px solid #F1ECE0;
+      color: var(--prime-ink);
+      white-space: nowrap;
+    }
+
+    table.prime-tbl tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    table.prime-tbl tbody tr:nth-child(even) {
+      background: #FCFBF6;
+    }
+
+    table.prime-tbl tbody tr:hover {
+      background: var(--prime-amber-soft);
+    }
+
+    table.prime-tbl tbody tr.is-selected {
+      background: var(--prime-green-soft) !important;
+      box-shadow: inset -4px 0 0 var(--prime-green);
+    }
+
+    table.prime-tbl tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-bold {
+      font-weight: 700;
+      color: var(--prime-green-dark);
+    }
+
+    .table-foot-note {
+      font-size: 11.5px;
+      color: var(--prime-muted);
+      font-weight: 600;
+      margin-top: 7px;
+      text-align: left;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 86px;
+      height: 23px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .b-green {
+      background: var(--prime-success-soft);
+      color: var(--prime-success);
+      border: 1px solid rgba(19, 122, 66, 0.2);
+    }
+
+    .b-red {
+      background: var(--prime-danger-soft);
+      color: var(--prime-danger);
+      border: 1px solid rgba(200, 51, 43, 0.2);
+    }
+
+    .b-amber {
+      background: var(--prime-warning-soft);
+      color: var(--prime-warning);
+      border: 1px solid rgba(253, 184, 19, 0.4);
+    }
+
+    .b-gray {
+      background: #F1EFE8;
+      color: #636B66;
+      border: 1px solid #DFDCD0;
+    }
+
+    /* Left Detail Drawer */
+    .detail-drawer {
+      width: 235px;
+      background: var(--prime-white);
+      border: 1px solid var(--prime-border);
+      border-top: 4px solid var(--prime-amber);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
+    }
+
+    .drawer-head {
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--prime-green-dark);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--prime-cream-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drawer-head::before {
+      content: "";
+      width: 4px;
+      height: 14px;
+      background: var(--prime-green);
+      border-radius: 2px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 4px;
+      overflow-y: auto;
+    }
+
+    .drawer-empty {
+      text-align: center;
+      color: var(--prime-muted);
+      font-size: 12px;
+      padding: 14px 6px;
+      line-height: 1.6;
+    }
+
+    .drawer-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .drawer-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed #ECE6D3;
+      font-size: 11.5px;
+    }
+
+    .drawer-kv span:first-child {
+      color: var(--prime-muted);
+      font-weight: 600;
+    }
+
+    .drawer-kv span:last-child {
+      color: var(--prime-green-dark);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .drawer-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .drawer-actions .btn {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12px;
+      height: 34px;
+    }
+
+    .drawer-del-link {
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: center;
+      font-family: 'Cairo', sans-serif;
+      font-size: 11.5px;
+      color: var(--prime-danger);
+      font-weight: 700;
+      padding-top: 4px;
+      cursor: pointer;
+    }
+
+    .drawer-del-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       DASHBOARD SPECIFIC PANELS
+       ========================================================================== */
+    .dash-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .panel-box {
+      background: var(--prime-white);
+      border: 1px solid var(--prime-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--prime-cream-deep);
+      margin-bottom: 6px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gold-strip {
+      width: 4px;
+      height: 17px;
+      background: var(--prime-amber);
+      border-radius: 2px;
+    }
+
+    .panel-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--prime-green-dark);
+    }
+
+    .panel-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--prime-muted);
+    }
+
+    .panel-list {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-around;
+    }
+
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 6px;
+      border-bottom: 1px solid #F3EFE0;
+      border-radius: 6px;
+    }
+
+    .panel-row:hover {
+      background: var(--prime-cream);
+    }
+
+    .panel-row:last-child {
+      border-bottom: none;
+    }
+
+    .row-main {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--prime-green-dark);
+    }
+
+    .row-sub {
+      font-size: 11px;
+      color: var(--prime-muted);
+    }
+
+    .alert-sq {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--prime-danger);
+      flex-shrink: 0;
+    }
+
+    .dept-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px 0;
+    }
+
+    .dept-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--prime-green-dark);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--prime-cream-deep);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--prime-amber) 0%, var(--prime-green) 100%);
+      border-radius: 99px;
+    }
+
+    .view-all-btn {
+      width: 100%;
+      height: 35px;
+      margin-top: 8px;
+      background: var(--prime-cream);
+      border: 1px solid var(--prime-border);
+      border-radius: 8px;
+      color: var(--prime-green);
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .view-all-btn:hover {
+      background: var(--prime-green);
+      color: var(--prime-white);
+      border-color: var(--prime-green);
+    }
+
+    /* ==========================================================================
+       REPORTS & REPORT VIEW SPECIFIC STYLES
+       ========================================================================== */
+    .reports-split {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .rep-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rep-menu-item {
+      padding: 9.5px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      width: 100%;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--prime-green-dark);
+      cursor: pointer;
+      transition: background 0.14s ease, padding-right 0.14s ease;
+    }
+
+    .rep-menu-item:hover {
+      background: var(--prime-cream);
+      padding-right: 18px;
+    }
+
+    .rep-menu-item.is-selected {
+      background: var(--prime-green-soft);
+      color: var(--prime-green-dark);
+      border-right: 4px solid var(--prime-green);
+      font-weight: 800;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .field-grp {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-lbl {
+      font-family: 'Cairo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--prime-green-dark);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--prime-muted);
+    }
+
+    .rep-view-filters {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr 0.8fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .summary-strip {
+      background: var(--prime-green-soft);
+      border-top: 2px solid var(--prime-green);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      color: var(--prime-green-dark);
+    }
+
+    .summary-nums {
+      display: flex;
+      gap: 46px;
+      padding-left: 110px;
+      direction: ltr;
+    }
+
+    /* ==========================================================================
+       ATTENDANCE IMPORT SPECIFIC STYLES
+       ========================================================================== */
+    .import-split {
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .import-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .imp-kpi {
+      background: var(--prime-white);
+      border: 1px solid var(--prime-border);
+      border-top: 3px solid var(--prime-green);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .imp-kpi.k-red { border-top-color: var(--prime-danger); }
+    .imp-kpi.k-amber { border-top-color: var(--prime-amber); }
+    .imp-kpi.k-gray { border-top-color: var(--prime-muted); }
+
+    .imp-kpi-num {
+      font-family: 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--prime-green-dark);
+    }
+
+    .imp-kpi-txt {
+      font-size: 10.5px;
+      color: var(--prime-muted);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       SETTINGS SPECIFIC STYLES
+       ========================================================================== */
+    .settings-split {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .input-with-unit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-with-unit .ctrl-input {
+      flex: 1;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .unit-tag {
+      font-size: 11.5px;
+      color: var(--prime-muted);
+      font-weight: 600;
+      min-width: 52px;
+    }
+
+    .backup-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-stack .btn {
+      width: 100%;
+      height: 39px;
+    }
+
+    /* ==========================================================================
+       MODAL DIALOG & TOAST NOTIFICATIONS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 59, 32, 0.52);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--prime-white);
+      border: 1px solid var(--prime-border);
+      border-top: 5px solid var(--prime-green);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 18px 40px rgba(8, 59, 32, 0.28);
+      overflow: hidden;
+      animation: modalPop 0.16s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      padding: 13px 18px;
+      background: var(--prime-cream);
+      border-bottom: 1px solid var(--prime-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--prime-green-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      background: var(--prime-amber);
+      border-radius: 2px;
+    }
+
+    .modal-x {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: var(--prime-muted);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-x:hover {
+      background: var(--prime-danger-soft);
+      color: var(--prime-danger);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--prime-ink);
+    }
+
+    .modal-foot {
+      padding: 11px 18px;
+      background: var(--prime-cream);
+      border-top: 1px solid var(--prime-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 22px;
+      background: var(--prime-green-dark);
+      color: var(--prime-cream);
+      border-right: 4px solid var(--prime-amber);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(8, 59, 32, 0.3);
+      z-index: 11000;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-box.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .dash-bottom, .reports-split, .import-split, .settings-split { grid-template-columns: 1fr; }
+      .workspace-split { flex-direction: column; }
+      .detail-drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-frame">
+    <!-- ======================================================================
+         CUSTOM DRAGGABLE ELECTRON TITLE BAR (RIGHT-ALIGNED CONTROLS)
+         ====================================================================== -->
+    <div class="custom-titlebar">
+      <div class="custom-title">
+        <span class="win-badge">ب</span>
+        <span>نظام الموارد البشرية – برايم</span>
+      </div>
+      <div class="custom-controls">
+        <button id="btn-close" type="button" title="إغلاق">×</button>
+        <button id="btn-max" type="button" title="تكبير / استعادة">□</button>
+        <button id="btn-min" type="button" title="تصغير">−</button>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <!-- ====================================================================
+           RIGHT BRAND SIDEBAR (DEEP FOREST GREEN #0D542E)
+           ==================================================================== -->
+      <aside class="sidebar">
+        <div>
+          <div class="brand-box">
+            <!-- Custom Vector Logo for "برايم" -->
+            <svg width="72" height="78" viewBox="0 0 160 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار برايم">
+              <path d="M52 24C60 8 88 6 116 18C144 30 152 56 142 76C132 94 106 100 84 96C68 93 58 84 52 72C46 61 36 62 30 76C25 88 22 104 20 112C18 117 10 116 6 111C2 106 4 90 12 72C21 52 38 43 52 48C63 52 67 66 76 74C86 82 110 81 119 68C127 56 118 40 96 32C78 26 60 28 50 35C48 31 49 27 52 24Z" fill="#FAF7EB"/>
+              <path d="M72 56H116L110 71C108 75 103 77 94 77C85 77 80 75 78 71L72 56Z" fill="#FDB813"/>
+              <circle cx="80" cy="108" r="8" fill="#FDB813"/>
+              <circle cx="106" cy="108" r="8" fill="#FDB813"/>
+              <path d="M132 134V146C132 151 128 154 122 154H112C112 162 105 167 94 167H88V158H93C98 158 101 155 101 150V138H112V146H121V134H132Z" fill="#FAF7EB"/>
+              <rect x="74" y="126" width="10" height="28" rx="4" fill="#FAF7EB"/>
+              <path d="M66 136V146C66 151 62 154 56 154H38C36 159 31 162 24 162H16V169H6V154C6 146 11 141 19 141C25 141 30 144 33 148H55V136H66ZM20 148C17 148 15 150 15 152C15 154 17 156 20 156C23 156 25 154 25 152C25 150 23 148 20 148Z" fill="#FAF7EB"/>
+              <circle cx="124" cy="164" r="5.5" fill="#FDB813"/>
+              <circle cx="48" cy="164" r="5.5" fill="#FDB813"/>
+              <circle cx="61" cy="164" r="5.5" fill="#FDB813"/>
+            </svg>
+            <div class="brand-sub">نظام الموارد البشرية</div>
+          </div>
+
+          <nav class="nav-list" aria-label="القائمة الرئيسية">
+            <button type="button" class="nav-btn is-active" data-nav="view-dashboard" data-tab="view-dashboard">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="#FDB813" stroke="#083B20" stroke-width="1.6"/><path d="M2 11l10-8 10 8" stroke="#0D542E" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>الرئيسية</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-employees" data-tab="view-employees">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" fill="#FDB813"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="#FAF7EB"/><circle cx="16.5" cy="9" r="2.6" fill="#FDB813" opacity="0.85"/><path d="M14.5 19c.4-2.5 2.3-4.5 4.8-4.5 1.2 0 2.2.4 2.7 1.1" stroke="#FAF7EB" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>الموظفون</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-contracts" data-tab="view-contracts">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="13" height="18" rx="1.5" fill="#FAF7EB"/><line x1="7" y1="7" x2="14" y2="7" stroke="#0D542E" stroke-width="1.6"/><line x1="7" y1="11" x2="14" y2="11" stroke="#0D542E" stroke-width="1.6"/><path d="M14 18l6-6 2 2-6 6-3 1 1-3z" fill="#FDB813"/></svg>
+              <span>العقود</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-documents" data-tab="view-documents">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#FAF7EB"/><rect x="2" y="5" width="20" height="3.5" fill="#FDB813"/><circle cx="16.5" cy="13" r="2" fill="#0D542E"/><line x1="5" y1="12" x2="11" y2="12" stroke="#0D542E" stroke-width="1.6"/><line x1="5" y1="15" x2="10" y2="15" stroke="#0D542E" stroke-width="1.6"/></svg>
+              <span>الوثائق والإقامات</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-leaves" data-tab="view-leaves">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" fill="#FAF7EB"/><rect x="3" y="4" width="18" height="4.5" fill="#FDB813"/><circle cx="8" cy="13" r="1.3" fill="#0D542E"/><circle cx="12" cy="13" r="1.3" fill="#0D542E"/><circle cx="16" cy="13" r="1.3" fill="#0D542E"/><circle cx="8" cy="17" r="1.3" fill="#0D542E"/><circle cx="12" cy="17" r="1.3" fill="#0D542E"/></svg>
+              <span>الإجازات</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-attendance" data-tab="view-attendance">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#FAF7EB" stroke="#FDB813" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="#0D542E" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>الحضور والانصراف</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-payroll" data-tab="view-payroll">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" fill="#FAF7EB"/><rect x="15" y="10.5" width="6" height="4" rx="1" fill="#FDB813"/></svg>
+              <span>الرواتب</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-reports" data-tab="view-reports">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" fill="#FAF7EB"/><rect x="6.5" y="12" width="2.5" height="6" fill="#0D542E"/><rect x="10.8" y="8" width="2.5" height="10" fill="#FDB813"/><rect x="15" y="10" width="2.5" height="8" fill="#0D542E"/></svg>
+              <span>التقارير</span>
+            </button>
+            <button type="button" class="nav-btn" data-nav="view-settings" data-tab="view-settings">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.5" stroke="#FDB813" stroke-width="2.2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#FAF7EB" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>الإعدادات</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sb-foot">
+          <div id="save-status" class="save-note">جميع البيانات محفوظة</div>
+          <button type="button" id="btn-sb-save" class="sb-btn btn-sb-save">حفظ</button>
+          <button type="button" id="btn-sb-exit" class="sb-btn btn-sb-exit">خروج</button>
+          <div class="sb-icons">
+            <button type="button" class="circle-ico" id="btn-whatsapp" style="background:#25D366; color:#fff; border:2px solid #FAF7EB;" title="تواصل واتساب">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+            </button>
+            <button type="button" class="circle-ico" id="btn-support" style="background:#FAF7EB; border:2px solid #FDB813;" title="الدعم الفني">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="4" fill="#0D542E"/><path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5" fill="#083B20"/></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ====================================================================
+           MAIN WORKSPACE — ALL 11 VIEWS
+           ==================================================================== -->
+      <main class="main-area">
+
+        <!-- ==================================================================
+             VIEW 1: الرئيسية / لوحة التحكم (DASHBOARD)
+             ================================================================== -->
+        <section id="view-dashboard" class="view-screen is-visible">
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row">
+                <span class="accent-bar"></span>
+                <h1 class="page-h1">لوحة التحكم</h1>
+              </div>
+              <div class="page-sub">نظام الموارد البشرية — برايم • 2026/12/08</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-green" data-action="modal" data-modal-title="إضافة موظف جديد" data-modal-kind="add-employee">+ إضافة موظف</button>
+              <button type="button" class="btn btn-outline" data-action="refresh">تحديث</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-ico ico-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/></svg></span>
+                <span class="kpi-lbl">إجمالي الموظفين</span>
+              </div>
+              <div class="kpi-val">40</div>
+              <div class="kpi-foot">جميع الموظفين المسجلين</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-ico ico-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="8" r="3.5"/><path d="M3 19c0-3.3 3-6 7-6"/><path d="M15 16l2 2 4-4"/></svg></span>
+                <span class="kpi-lbl">على رأس العمل</span>
+              </div>
+              <div class="kpi-val">39</div>
+              <div class="kpi-foot">98% من إجمالي الموظفين</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-ico ico-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 11h5v3h-5z"/></svg></span>
+                <span class="kpi-lbl">الرواتب الشهرية</span>
+              </div>
+              <div class="kpi-val">508,380</div>
+              <div class="kpi-foot">إجمالي رواتب العاملين</div>
+            </div>
+            <div class="kpi-card top-amber">
+              <div class="kpi-top">
+                <span class="kpi-ico ico-amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="13" height="18" rx="1.5"/><path d="M14 17l5-5 2 2-5 5H14v-2z"/></svg></span>
+                <span class="kpi-lbl">عقود تنتهي قريبًا</span>
+              </div>
+              <div class="kpi-val c-amber">6</div>
+              <div class="kpi-foot">خلال 60 يومًا • 5 منتهية</div>
+            </div>
+            <div class="kpi-card top-red">
+              <div class="kpi-top">
+                <span class="kpi-ico ico-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+                <span class="kpi-lbl">تنبيهات عاجلة</span>
+              </div>
+              <div class="kpi-val c-red">38</div>
+              <div class="kpi-foot">تحتاج إجراء</div>
+            </div>
+          </div>
+
+          <div class="dash-bottom">
+            <div class="panel-box">
+              <div>
+                <div class="panel-head">
+                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">متابعة العقود</h2></div>
+                  <span class="panel-meta">5 منتهية • 6 تنتهي قريبًا</span>
+                </div>
+                <div class="panel-list">
+                  <div class="panel-row"><div><div class="row-main">أحمد فهد العتيبي</div><div class="row-sub">انتهى منذ 37 يوم • 1003</div></div><span class="badge b-red">منتهي</span></div>
+                  <div class="panel-row"><div><div class="row-main">بلال أحمد إبراهيم</div><div class="row-sub">انتهى منذ 37 يوم • 1027</div></div><span class="badge b-red">منتهي</span></div>
+                  <div class="panel-row"><div><div class="row-main">فهد يوسف الدوسري</div><div class="row-sub">انتهى منذ 10 يوم • 1007</div></div><span class="badge b-red">منتهي</span></div>
+                  <div class="panel-row"><div><div class="row-main">علي صالح عبده</div><div class="row-sub">ينتهي بعد 3 يوم • 1010</div></div><span class="badge b-amber">ينتهي قريبًا</span></div>
+                  <div class="panel-row"><div><div class="row-main">بلال أحمد علي</div><div class="row-sub">ينتهي بعد 3 يوم • 1014</div></div><span class="badge b-amber">ينتهي قريبًا</span></div>
+                </div>
+              </div>
+              <button type="button" class="view-all-btn" data-nav="view-contracts">عرض الكل</button>
+            </div>
+
+            <div class="panel-box">
+              <div>
+                <div class="panel-head">
+                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">أحدث التنبيهات</h2></div>
+                  <span class="panel-meta">80 تنبيه</span>
+                </div>
+                <div class="panel-list">
+                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">تأمين طبي منتهية</div><div class="row-sub">1003 - أحمد فهد العتيبي • انتهت 2026/10/27</div></div></div>
+                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">إقامة منتهية</div><div class="row-sub">1010 - علي صالح عبده • انتهت 2026/10/27</div></div></div>
+                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">جواز سفر منتهية</div><div class="row-sub">1010 - علي صالح عبده • انتهت 2026/10/27</div></div></div>
+                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">تأمين طبي منتهية</div><div class="row-sub">1022 - عثمان الطيب الأول • انتهت 2026/10/27</div></div></div>
+                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">هوية وطنية منتهية</div><div class="row-sub">1023 - راشد عمر العنزي • انتهت 2026/10/27</div></div></div>
+                </div>
+              </div>
+              <button type="button" class="view-all-btn" data-nav="view-documents">عرض الكل</button>
+            </div>
+
+            <div class="panel-box">
+              <div>
+                <div class="panel-head">
+                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">الموظفون حسب القسم</h2></div>
+                  <span class="panel-meta">9 أقسام</span>
+                </div>
+                <div class="panel-list">
+                  <div class="dept-item"><div class="dept-top"><span>المالية</span><span>8</span></div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></div>
+                  <div class="dept-item"><div class="dept-top"><span>العمليات</span><span>6</span></div><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div></div>
+                  <div class="dept-item"><div class="dept-top"><span>خدمة العملاء</span><span>6</span></div><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div></div>
+                  <div class="dept-item"><div class="dept-top"><span>تقنية المعلومات</span><span>5</span></div><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div></div>
+                  <div class="dept-item"><div class="dept-top"><span>الشؤون الإدارية</span><span>4</span></div><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div></div>
+                </div>
+              </div>
+              <button type="button" class="view-all-btn" data-nav="view-employees">عرض الكل</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 2: الموظفون (EMPLOYEES)
+             ================================================================== -->
+        <section id="view-employees" class="view-screen" data-filter-scope>
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الموظفون</h1></div>
+              <div class="page-sub">بيانات الموظفين والبحث فيها وإضافة موظف جديد أو تعديل بياناته</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-green" data-action="modal" data-modal-title="إضافة موظف جديد" data-modal-kind="add-employee">+ إضافة موظف</button>
+              <button type="button" class="btn btn-outline" data-action="refresh">تحديث</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val">40</div><div class="kpi-foot" style="text-align:center">إجمالي الموظفين</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">39</div><div class="kpi-foot" style="text-align:center">على رأس العمل</div></div>
+            <div class="kpi-card top-amber"><div class="kpi-val c-amber">0</div><div class="kpi-foot" style="text-align:center">في إجازة</div></div>
+            <div class="kpi-card top-red"><div class="kpi-val c-red">1</div><div class="kpi-foot" style="text-align:center">غير نشطين</div></div>
+            <div class="kpi-card"><div class="kpi-val">508,380</div><div class="kpi-foot" style="text-align:center">إجمالي الرواتب الشهرية</div></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="ctrl-input js-search" placeholder="ابحث بالاسم أو الرقم أو الهوية أو الجوال" />
+            </div>
+            <select class="ctrl-select js-filter"><option value="">كل الأقسام</option><option>المالية</option><option>العمليات</option><option>تقنية المعلومات</option><option>الشؤون الإدارية</option><option>خدمة العملاء</option><option>الموارد البشرية</option><option>الشؤون القانونية</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل الحالات</option><option>على رأس العمل</option><option>منتهي العقد</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل الفروع</option><option>الرياض</option><option>جدة</option><option>الدمام</option><option>ينبع</option><option>فرع المدينة</option></select>
+            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
+          </div>
+
+          <div class="workspace-split">
+            <div class="table-col">
+              <div class="table-card">
+                <div class="table-scroll">
+                  <table class="prime-tbl">
+                    <thead>
+                      <tr>
+                        <th>رقم الموظف</th><th>اسم الموظف</th><th>القسم</th><th>المسمى الوظيفي</th><th>الفرع</th><th>تاريخ التعيين</th><th>الحالة</th><th>إجمالي الراتب</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="td-bold">1001</td><td class="td-bold">بندر بندر الخالدي</td><td>الشؤون الإدارية</td><td>مدير عام</td><td>جدة</td><td>2026/10/22</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">34,380</td></tr>
+                      <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>المالية</td><td>مدير قسم</td><td>الرياض</td><td>2020/02/24</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">24,370</td></tr>
+                      <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>العمليات</td><td>مهندس</td><td>ينبع</td><td>2026/02/27</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">15,940</td></tr>
+                      <tr><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>تقنية المعلومات</td><td>مهندس</td><td>الرياض</td><td>2026/10/09</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">16,560</td></tr>
+                      <tr><td class="td-bold">1005</td><td class="td-bold">محمد حمد الرشيدي</td><td>تقنية المعلومات</td><td>محاسب</td><td>الرياض</td><td>2023/07/14</td><td><span class="badge b-red">منتهي العقد</span></td><td class="td-bold">10,310</td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>الشؤون الإدارية</td><td>مهندس</td><td>الدمام</td><td>2024/01/16</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">18,250</td></tr>
+                      <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>العمليات</td><td>موظف</td><td>الرياض</td><td>2025/06/28</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">6,440</td></tr>
+                      <tr><td class="td-bold">1008</td><td class="td-bold">عثمان الطيب سامي</td><td>خدمة العملاء</td><td>مدير قسم</td><td>فرع المدينة</td><td>2025/06/06</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">22,620</td></tr>
+                      <tr><td class="td-bold">1009</td><td class="td-bold">أحمد حسن إبراهيم</td><td>الموارد البشرية</td><td>أخصائي موارد بشرية</td><td>جدة</td><td>2012/06/30</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">11,700</td></tr>
+                      <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>المالية</td><td>مدير قسم</td><td>الرياض</td><td>2026/08/28</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">21,560</td></tr>
+                      <tr><td class="td-bold">1011</td><td class="td-bold">ناصر مشعل الرشيدي</td><td>تقنية المعلومات</td><td>مهندس</td><td>فرع المدينة</td><td>2019/04/07</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">13,000</td></tr>
+                      <tr><td class="td-bold">1012</td><td class="td-bold">هيفاء ناصر الرشيدي</td><td>تقنية المعلومات</td><td>فني</td><td>الرياض</td><td>2010/12/13</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">8,570</td></tr>
+                      <tr><td class="td-bold">1013</td><td class="td-bold">فهد سلطان المالكي</td><td>خدمة العملاء</td><td>مندوب مبيعات</td><td>ينبع</td><td>2026/01/04</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">10,590</td></tr>
+                      <tr><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>الشؤون القانونية</td><td>مندوب مبيعات</td><td>ينبع</td><td>2022/01/20</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">10,990</td></tr>
+                      <tr><td class="td-bold">1015</td><td class="td-bold">العنود محمد المالكي</td><td>الشؤون القانونية</td><td>مشرف</td><td>الرياض</td><td>2017/05/09</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">14,710</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="table-foot-note js-count-note">عرض 1-15 من 40 موظف</div>
+            </div>
+
+            <aside class="detail-drawer">
+              <div class="drawer-head">تفاصيل الموظف</div>
+              <div class="drawer-body js-drawer-body">
+                <div class="drawer-empty">اختر موظفًا من الجدول لعرض بياناته والإجراءات المتاحة</div>
+              </div>
+              <div class="drawer-actions">
+                <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تعديل بيانات الموظف">تعديل البيانات</button>
+                <div class="drawer-row-2">
+                  <button type="button" class="btn btn-muted js-need-row" data-nav="view-contracts">العقد</button>
+                  <button type="button" class="btn btn-muted js-need-row" data-drawer-act="حذف الموظف">حذف الموظف</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 3: العقود وفترات التجربة (CONTRACTS)
+             ================================================================== -->
+        <section id="view-contracts" class="view-screen" data-filter-scope>
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">العقود وفترات التجربة</h1></div>
+              <div class="page-sub">عقود الموظفين ومواعيد انتهائها وفترات التجربة</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-outline" data-action="refresh">تحديث</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val">41</div><div class="kpi-foot" style="text-align:center">إجمالي العقود</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">12</div><div class="kpi-foot" style="text-align:center">سارية</div></div>
+            <div class="kpi-card top-amber"><div class="kpi-val c-amber">7</div><div class="kpi-foot" style="text-align:center">تنتهي خلال 60 يومًا</div></div>
+            <div class="kpi-card top-red"><div class="kpi-val c-red">5</div><div class="kpi-foot" style="text-align:center">منتهية</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">4</div><div class="kpi-foot" style="text-align:center">تحت التجربة</div></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="ctrl-input js-search" placeholder="ابحث باسم الموظف أو رقمه" />
+            </div>
+            <select class="ctrl-select js-filter"><option value="">كل العقود</option><option>ساري</option><option>منتهي</option><option>قرب الانتهاء</option><option>غير محدد المدة</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل أنواع العقود</option><option>دائم</option><option>محدد المدة</option><option>مؤقت</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل الأقسام</option><option>المالية</option><option>العمليات</option><option>تقنية المعلومات</option><option>الشؤون الإدارية</option></select>
+            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
+          </div>
+
+          <div class="workspace-split">
+            <div class="table-col">
+              <div class="table-card">
+                <div class="table-scroll">
+                  <table class="prime-tbl">
+                    <thead>
+                      <tr>
+                        <th>رقم الموظف</th><th>اسم الموظف</th><th>القسم</th><th>نوع العقد</th><th>بداية العقد</th><th>نهاية العقد</th><th>المتبقي</th><th>حالة العقد</th><th>التجربة</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="td-bold">1001</td><td class="td-bold">بندر بندر الخالدي</td><td>الشؤون الإدارية</td><td>مؤقت</td><td>2026/10/22</td><td>2027/04/25</td><td class="td-bold">138</td><td><span class="badge b-green">ساري</span></td><td><span class="badge b-amber">تحت التجربة</span></td></tr>
+                      <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>المالية</td><td>دائم</td><td>2020/02/24</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>العمليات</td><td>محدد المدة</td><td>2026/02/27</td><td>2026/11/01</td><td class="td-bold">-37</td><td><span class="badge b-red">منتهي</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>تقنية المعلومات</td><td>دائم</td><td>2026/10/09</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-amber">تحت التجربة</span></td></tr>
+                      <tr><td class="td-bold">1005</td><td class="td-bold">محمد حمد الرشيدي</td><td>تقنية المعلومات</td><td>دائم</td><td>2023/07/14</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>الشؤون الإدارية</td><td>دائم</td><td>2024/01/16</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>العمليات</td><td>محدد المدة</td><td>2025/06/28</td><td>2026/11/28</td><td class="td-bold">-10</td><td><span class="badge b-red">منتهي</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1008</td><td class="td-bold">عثمان الطيب سامي</td><td>خدمة العملاء</td><td>دائم</td><td>2025/06/06</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1009</td><td class="td-bold">أحمد حسن إبراهيم</td><td>الموارد البشرية</td><td>دائم</td><td>2012/06/30</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>المالية</td><td>محدد المدة</td><td>2026/08/28</td><td>2026/12/11</td><td class="td-bold">3</td><td><span class="badge b-amber">قرب الانتهاء</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1011</td><td class="td-bold">ناصر مشعل الرشيدي</td><td>تقنية المعلومات</td><td>مؤقت</td><td>2019/04/07</td><td>2028/01/10</td><td class="td-bold">398</td><td><span class="badge b-green">ساري</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1012</td><td class="td-bold">هيفاء ناصر الرشيدي</td><td>تقنية المعلومات</td><td>دائم</td><td>2010/12/13</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1013</td><td class="td-bold">فهد سلطان المالكي</td><td>خدمة العملاء</td><td>دائم</td><td>2026/01/04</td><td>—</td><td>—</td><td><span class="badge b-gray">غير محدد المدة</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>الشؤون القانونية</td><td>مؤقت</td><td>2022/01/20</td><td>2026/12/11</td><td class="td-bold">3</td><td><span class="badge b-amber">قرب الانتهاء</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                      <tr><td class="td-bold">1015</td><td class="td-bold">العنود محمد المالكي</td><td>الشؤون القانونية</td><td>محدد المدة</td><td>2017/05/09</td><td>2027/01/30</td><td class="td-bold">53</td><td><span class="badge b-green">ساري</span></td><td><span class="badge b-gray">انتهت</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="table-foot-note js-count-note">عرض 1-15 من 41 عقد</div>
+            </div>
+
+            <aside class="detail-drawer">
+              <div class="drawer-head">تفاصيل العقد</div>
+              <div class="drawer-body js-drawer-body">
+                <div class="drawer-empty">اختر عقدًا من الجدول لعرض تفاصيله والإجراءات المتاحة</div>
+              </div>
+              <div class="drawer-actions">
+                <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تعديل بيانات العقد">تعديل العقد</button>
+                <div class="drawer-row-2">
+                  <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تجديد العقد لمدة سنة">تجديد العقد</button>
+                  <button type="button" class="btn btn-muted js-need-row" data-nav="view-employees">بيانات الموظف</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 4: الوثائق والإقامات (DOCUMENTS & RESIDENCIES)
+             ================================================================== -->
+        <section id="view-documents" class="view-screen" data-filter-scope>
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الوثائق والإقامات</h1></div>
+              <div class="page-sub">الهويات والإقامات والجوازات والتأمين ومتابعة الانتهاء</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-green" data-action="modal" data-modal-title="إضافة وثيقة جديدة" data-modal-kind="add-doc">+ إضافة وثيقة</button>
+              <button type="button" class="btn btn-outline" data-action="refresh">تحديث</button>
+              <button type="button" class="btn btn-outline" data-action="export-excel">تصدير Excel</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val">110</div><div class="kpi-foot" style="text-align:center">إجمالي السجلات</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">47</div><div class="kpi-foot" style="text-align:center">سارية</div></div>
+            <div class="kpi-card top-red"><div class="kpi-val c-red">36</div><div class="kpi-foot" style="text-align:center">منتهية</div></div>
+            <div class="kpi-card top-amber"><div class="kpi-val c-amber">17</div><div class="kpi-foot" style="text-align:center">قريبة الانتهاء</div></div>
+            <div class="kpi-card top-muted"><div class="kpi-val c-muted">10</div><div class="kpi-foot" style="text-align:center">تحت المراقبة</div></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="ctrl-input js-search" placeholder="ابحث بالاسم أو الرقم أو أي قيمة في الجدول" />
+            </div>
+            <select class="ctrl-select js-filter"><option value="">كل الحالات</option><option>سارية</option><option>منتهية</option><option>قريبة الانتهاء</option><option>تحت المراقبة</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل نوع الوثيقة</option><option>هوية وطنية</option><option>إقامة</option><option>تأمين طبي</option><option>جواز سفر</option><option>رخصة العمل</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل الأشهر</option></select>
+            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
+          </div>
+
+          <div class="workspace-split">
+            <div class="table-col">
+              <div class="table-card">
+                <div class="table-scroll">
+                  <table class="prime-tbl">
+                    <thead>
+                      <tr>
+                        <th>رقم الموظف</th><th>اسم الموظف</th><th>نوع الوثيقة</th><th>رقم الوثيقة</th><th>تاريخ الإصدار</th><th>تاريخ الانتهاء</th><th>الأيام المتبقية</th><th>الحالة</th><th>حالة الموظف</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="td-bold">1001</td><td class="td-bold">بندر بندر الخالدي</td><td>هوية وطنية</td><td>711514635</td><td>2021/11/11</td><td>2026/11/11</td><td class="td-bold">-27</td><td><span class="badge b-red">منتهية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1001</td><td class="td-bold">بندر بندر الخالدي</td><td>تأمين طبي</td><td>286496453</td><td>2026/03/16</td><td>2027/03/16</td><td class="td-bold">98</td><td><span class="badge b-green">سارية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>إقامة</td><td>658099480</td><td>2026/01/10</td><td>2027/01/10</td><td class="td-bold">33</td><td><span class="badge b-gray">تحت المراقبة</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>جواز سفر</td><td>383100836</td><td>2021/11/26</td><td>2026/11/26</td><td class="td-bold">-12</td><td><span class="badge b-red">منتهية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>رخصة العمل</td><td>709922118</td><td>2025/12/08</td><td>2026/12/08</td><td class="td-bold">0</td><td><span class="badge b-amber">قريبة الانتهاء</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>تأمين طبي</td><td>157416243</td><td>2026/01/10</td><td>2027/01/10</td><td class="td-bold">33</td><td><span class="badge b-gray">تحت المراقبة</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>هوية وطنية</td><td>941788743</td><td>2024/05/04</td><td>2029/05/04</td><td class="td-bold">878</td><td><span class="badge b-green">سارية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>تأمين طبي</td><td>874843235</td><td>2025/10/27</td><td>2026/10/27</td><td class="td-bold">-42</td><td><span class="badge b-red">منتهية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>هوية وطنية</td><td>945580688</td><td>2024/05/04</td><td>2029/05/04</td><td class="td-bold">878</td><td><span class="badge b-green">سارية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>تأمين طبي</td><td>532908896</td><td>2025/11/26</td><td>2026/11/26</td><td class="td-bold">-12</td><td><span class="badge b-red">منتهية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1005</td><td class="td-bold">محمد حمد الرشيدي</td><td>هوية وطنية</td><td>744345287</td><td>2022/07/14</td><td>2027/07/14</td><td class="td-bold">218</td><td><span class="badge b-green">سارية</span></td><td>منتهي العقد</td></tr>
+                      <tr><td class="td-bold">1005</td><td class="td-bold">محمد حمد الرشيدي</td><td>تأمين طبي</td><td>604561808</td><td>2025/11/11</td><td>2026/11/11</td><td class="td-bold">-27</td><td><span class="badge b-red">منتهية</span></td><td>منتهي العقد</td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>هوية وطنية</td><td>541764208</td><td>2022/01/10</td><td>2027/01/10</td><td class="td-bold">33</td><td><span class="badge b-gray">تحت المراقبة</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>تأمين طبي</td><td>840139602</td><td>2027/10/16</td><td>2028/10/16</td><td class="td-bold">678</td><td><span class="badge b-green">سارية</span></td><td>على رأس العمل</td></tr>
+                      <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>هوية وطنية</td><td>913933414</td><td>2023/10/16</td><td>2028/10/16</td><td class="td-bold">678</td><td><span class="badge b-green">سارية</span></td><td>على رأس العمل</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="table-foot-note js-count-note">عرض 1-15 من 110 سجل</div>
+            </div>
+
+            <aside class="detail-drawer">
+              <div class="drawer-head">تفاصيل وثيقة</div>
+              <div class="drawer-body js-drawer-body">
+                <div class="drawer-empty">اختر سجلًا من الجدول لعرض تفاصيله والإجراءات المتاحة</div>
+              </div>
+              <div class="drawer-actions">
+                <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تعديل بيانات الوثيقة">تعديل البيانات</button>
+                <div class="drawer-row-2">
+                  <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تجديد الوثيقة">تجديد الوثيقة</button>
+                  <button type="button" class="btn btn-muted js-need-row" data-nav="view-employees">بيانات الموظف</button>
+                </div>
+                <button type="button" class="drawer-del-link js-need-row" data-drawer-act="حذف الوثيقة">حذف وثيقة</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 5: الإجازات (LEAVES)
+             ================================================================== -->
+        <section id="view-leaves" class="view-screen" data-filter-scope>
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الإجازات</h1></div>
+              <div class="page-sub">طلبات الإجازات والأرصدة التراكمية</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-green" data-action="modal" data-modal-title="تسجيل طلب إجازة جديد" data-modal-kind="add-leave">+ إضافة إجازة</button>
+              <button type="button" class="btn btn-outline" data-action="refresh">تحديث</button>
+              <button type="button" class="btn btn-outline" data-action="export-excel">تصدير Excel</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val">241</div><div class="kpi-foot" style="text-align:center">إجمالي السجلات</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">190</div><div class="kpi-foot" style="text-align:center">مستخدمة</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">35</div><div class="kpi-foot" style="text-align:center">موافق عليها</div></div>
+            <div class="kpi-card top-red"><div class="kpi-val c-red">13</div><div class="kpi-foot" style="text-align:center">مرفوضة</div></div>
+            <div class="kpi-card top-amber"><div class="kpi-val c-amber">3</div><div class="kpi-foot" style="text-align:center">قيد المراجعة</div></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="ctrl-input js-search" placeholder="ابحث بالاسم أو الرقم أو أي قيمة في الجدول" />
+            </div>
+            <select class="ctrl-select js-filter"><option value="">كل الحالات</option><option>موافق عليها</option><option>مستخدمة</option><option>قيد المراجعة</option><option>مرفوضة</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل نوع الإجازة</option><option>سنوية</option><option>اضطرارية</option><option>مرضية</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل الأشهر</option></select>
+            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
+          </div>
+
+          <div class="workspace-split">
+            <div class="table-col">
+              <div class="table-card">
+                <div class="table-scroll">
+                  <table class="prime-tbl">
+                    <thead>
+                      <tr>
+                        <th>رقم الموظف</th><th>اسم الموظف</th><th>نوع الإجازة</th><th>تاريخ البداية</th><th>تاريخ النهاية</th><th>عدد الأيام</th><th>الحالة</th><th>الرصيد المتبقي</th><th>تنبيه الرصيد</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="td-bold">1001</td><td class="td-bold">بندر بندر الخالدي</td><td>اضطرارية</td><td>2026/12/20</td><td>2027/01/02</td><td class="td-bold">14</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">2.7</td><td></td></tr>
+                      <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>سنوية</td><td>2026/05/16</td><td>2026/05/22</td><td class="td-bold">7</td><td><span class="badge b-green">مستخدمة</span></td><td class="td-bold">9.34</td><td></td></tr>
+                      <tr><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>اضطرارية</td><td>2026/11/16</td><td>2026/11/16</td><td class="td-bold">1</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">3.45</td><td></td></tr>
+                      <tr><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>اضطرارية</td><td>2026/11/27</td><td>2026/12/10</td><td class="td-bold">14</td><td><span class="badge b-amber">قيد المراجعة</span></td><td class="td-bold">3.45</td><td></td></tr>
+                      <tr><td class="td-bold">1005</td><td class="td-bold">محمد حمد الرشيدي</td><td>مرضية</td><td>2026/05/28</td><td>2026/06/03</td><td class="td-bold">7</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">14.62</td><td></td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>سنوية</td><td>2026/09/17</td><td>2026/09/30</td><td class="td-bold">14</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">10.76</td><td></td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>اضطرارية</td><td>2026/07/05</td><td>2026/07/09</td><td class="td-bold">5</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">10.76</td><td></td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>اضطرارية</td><td>2026/12/04</td><td>2026/12/10</td><td class="td-bold">7</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">10.76</td><td></td></tr>
+                      <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>اضطرارية</td><td>2026/05/09</td><td>2026/05/10</td><td class="td-bold">2</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">12.38</td><td></td></tr>
+                      <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>سنوية</td><td>2026/09/23</td><td>2026/09/27</td><td class="td-bold">5</td><td><span class="badge b-green">مستخدمة</span></td><td class="td-bold">12.38</td><td></td></tr>
+                      <tr><td class="td-bold">1008</td><td class="td-bold">عثمان الطيب سامي</td><td>اضطرارية</td><td>2026/10/02</td><td>2026/10/02</td><td class="td-bold">1</td><td><span class="badge b-red">مرفوضة</span></td><td class="td-bold">19.64</td><td></td></tr>
+                      <tr><td class="td-bold">1009</td><td class="td-bold">أحمد حسن إبراهيم</td><td>سنوية</td><td>2026/09/05</td><td>2026/09/09</td><td class="td-bold">5</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">234.23</td><td></td></tr>
+                      <tr><td class="td-bold">1009</td><td class="td-bold">أحمد حسن إبراهيم</td><td>سنوية</td><td>2026/05/18</td><td>2026/05/18</td><td class="td-bold">1</td><td><span class="badge b-green">موافق عليها</span></td><td class="td-bold">234.23</td><td></td></tr>
+                      <tr><td class="td-bold">1009</td><td class="td-bold">أحمد حسن إبراهيم</td><td>سنوية</td><td>2026/10/06</td><td>2026/10/07</td><td class="td-bold">2</td><td><span class="badge b-green">مستخدمة</span></td><td class="td-bold">234.23</td><td></td></tr>
+                      <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>اضطرارية</td><td>2026/10/25</td><td>2026/10/27</td><td class="td-bold">3</td><td><span class="badge b-green">مستخدمة</span></td><td class="td-bold">5.87</td><td></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="table-foot-note js-count-note">عرض 1-15 من 241 سجل</div>
+            </div>
+
+            <aside class="detail-drawer">
+              <div class="drawer-head">تفاصيل إجازة</div>
+              <div class="drawer-body js-drawer-body">
+                <div class="drawer-empty">اختر سجلًا من الجدول لعرض تفاصيله والإجراءات المتاحة</div>
+              </div>
+              <div class="drawer-actions">
+                <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تعديل طلب الإجازة">تعديل البيانات</button>
+                <div class="drawer-row-2">
+                  <button type="button" class="btn btn-muted js-need-row" data-status-badge="موافق عليها" data-status-class="b-green">اعتماد</button>
+                  <button type="button" class="btn btn-muted js-need-row" data-status-badge="مرفوضة" data-status-class="b-red">رفض</button>
+                </div>
+                <button type="button" class="drawer-del-link js-need-row" data-drawer-act="حذف الإجازة">حذف إجازة</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 6: الحضور والانصراف (ATTENDANCE)
+             ================================================================== -->
+        <section id="view-attendance" class="view-screen" data-filter-scope>
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الحضور والانصراف</h1></div>
+              <div class="page-sub">تسجيل الحضور واحتساب التأخير والإضافي تلقائيًا</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-green" data-action="modal" data-modal-title="إضافة سجل حضور يدوي" data-modal-kind="add-att">+ إضافة سجل حضور</button>
+              <button type="button" class="btn btn-outline" data-action="refresh">تحديث</button>
+              <button type="button" class="btn btn-outline" data-action="export-excel">تصدير Excel</button>
+              <button type="button" class="btn btn-amber" data-action="modal" data-modal-title="تسجيل حضور جماعي" data-modal-kind="bulk-att">حضور جماعي</button>
+              <button type="button" class="btn btn-dark-green" data-nav="view-attendance-import" data-tab="view-attendance">استيراد سجلات الحضور</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val">842</div><div class="kpi-foot" style="text-align:center">إجمالي السجلات</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">636</div><div class="kpi-foot" style="text-align:center">حاضر</div></div>
+            <div class="kpi-card top-amber"><div class="kpi-val c-amber">158</div><div class="kpi-foot" style="text-align:center">متأخر</div></div>
+            <div class="kpi-card top-red"><div class="kpi-val c-red">30</div><div class="kpi-foot" style="text-align:center">غائب</div></div>
+            <div class="kpi-card"><div class="kpi-val">18</div><div class="kpi-foot" style="text-align:center">مهمة عمل</div></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="ctrl-input js-search" placeholder="ابحث بالاسم أو الرقم أو أي قيمة في الجدول" />
+            </div>
+            <select class="ctrl-select js-filter"><option value="">كل الحالات</option><option>حاضر</option><option>متأخر</option><option>غائب</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل القسم</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل الأشهر</option></select>
+            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
+          </div>
+
+          <div class="workspace-split">
+            <div class="table-col">
+              <div class="table-card">
+                <div class="table-scroll">
+                  <table class="prime-tbl">
+                    <thead>
+                      <tr>
+                        <th>التاريخ</th><th>رقم الموظف</th><th>اسم الموظف</th><th>وقت الحضور</th><th>وقت الانصراف</th><th>ساعات العمل</th><th>التأخير</th><th>ساعات إضافية</th><th>الحالة</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>2026/10/18</td><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>08:36</td><td>16:30</td><td>7:54</td><td class="td-bold">26</td><td>0:00</td><td><span class="badge b-amber">متأخر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>07:53</td><td>15:40</td><td>7:47</td><td>0</td><td>0:00</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>07:52</td><td>16:00</td><td>8:08</td><td>0</td><td>0:08</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1005</td><td class="td-bold">محمد حمد الرشيدي</td><td>07:57</td><td>17:30</td><td>9:33</td><td>0</td><td>1:33</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="badge b-red">غائب</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>08:13</td><td>16:00</td><td>7:47</td><td class="td-bold">3</td><td>0:00</td><td><span class="badge b-amber">متأخر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1008</td><td class="td-bold">عثمان الطيب سامي</td><td>08:08</td><td>16:30</td><td>8:22</td><td>0</td><td>0:22</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1009</td><td class="td-bold">أحمد حسن إبراهيم</td><td>07:53</td><td>16:05</td><td>8:12</td><td>0</td><td>0:12</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>08:06</td><td>16:00</td><td>7:54</td><td>0</td><td>0:00</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1011</td><td class="td-bold">ناصر مشعل الرشيدي</td><td>07:56</td><td>16:30</td><td>8:34</td><td>0</td><td>0:34</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1012</td><td class="td-bold">هيفاء ناصر الرشيدي</td><td>07:53</td><td>17:00</td><td>9:07</td><td>0</td><td>1:07</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1013</td><td class="td-bold">فهد سلطان المالكي</td><td>07:55</td><td>16:00</td><td>8:05</td><td>0</td><td>0:05</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>07:51</td><td>17:00</td><td>9:09</td><td>0</td><td>1:09</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1015</td><td class="td-bold">العنود محمد المالكي</td><td>07:47</td><td>16:05</td><td>8:18</td><td>0</td><td>0:18</td><td><span class="badge b-green">حاضر</span></td></tr>
+                      <tr><td>2026/10/18</td><td class="td-bold">1016</td><td class="td-bold">ناصر سعود العتيبي</td><td>08:10</td><td>16:30</td><td>8:20</td><td>0</td><td>0:20</td><td><span class="badge b-green">حاضر</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="table-foot-note js-count-note">عرض 1-15 من 842 سجل</div>
+            </div>
+
+            <aside class="detail-drawer">
+              <div class="drawer-head">تفاصيل سجل حضور</div>
+              <div class="drawer-body js-drawer-body">
+                <div class="drawer-empty">اختر سجلًا من الجدول لعرض تفاصيله والإجراءات المتاحة</div>
+              </div>
+              <div class="drawer-actions">
+                <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تعديل سجل الحضور">تعديل البيانات</button>
+                <div class="drawer-row-2">
+                  <button type="button" class="btn btn-muted js-need-row" data-nav="view-employees">بيانات الموظف</button>
+                  <button type="button" class="btn btn-muted js-need-row" data-drawer-act="حذف سجل الحضور">حذف السجل</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 7: استيراد سجلات الحضور (ATTENDANCE IMPORT)
+             ================================================================== -->
+        <section id="view-attendance-import" class="view-screen">
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">استيراد سجلات الحضور</h1></div>
+              <div class="page-sub">من ملف Excel أو CSV صدّرته من جهاز البصمة أو جهّزته بنفسك</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-amber" data-toast="لا توجد سجلات معلقة للمراجعة حاليًا">سجلات المراجعة (0)</button>
+              <button type="button" class="btn btn-outline" data-nav="view-attendance" data-tab="view-attendance">رجوع للحضور</button>
+            </div>
+          </div>
+
+          <div class="import-split">
+            <div class="panel-box" style="justify-content:flex-start; gap:13px;">
+              <div class="panel-head" style="margin-bottom:0;">
+                <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">ربط الأعمدة</h2></div>
+              </div>
+
+              <div class="field-grp">
+                <label class="field-lbl">شكل الملف</label>
+                <select class="ctrl-select" style="width:100%"><option>سطر لكل بصمة (عمود فيه نوع الحركة دخول أو خروج)</option><option>عمودين منفصلين (وقت الدخول ووقت الخروج)</option></select>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-grp">
+                  <label class="field-lbl">رقم الموظف / البصمة *</label>
+                  <select class="ctrl-select"><option>AC-No.</option><option>Emp_ID</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">التاريخ (أو التاريخ والوقت)</label>
+                  <select class="ctrl-select"><option>— غير محدد —</option><option>Date</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">وقت الحضور</label>
+                  <select class="ctrl-select"><option>— غير محدد —</option><option>Check-In</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">وقت الانصراف</label>
+                  <select class="ctrl-select"><option>— غير محدد —</option><option>Check-Out</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">وقت البصمة</label>
+                  <select class="ctrl-select"><option>Time</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">نوع الحركة *</label>
+                  <select class="ctrl-select"><option>State</option></select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <button type="button" class="btn btn-outline" data-toast="تم حفظ إعدادات ربط الأعمدة بنجاح">حفظ ربط الأعمدة</button>
+                <button type="button" class="btn btn-green" data-toast="تم تحديث معاينة السجلات حسب الأعمدة المختارة">معاينة</button>
+              </div>
+
+              <div style="border-top:1px solid var(--prime-cream-deep); padding-top:11px; display:flex; flex-direction:column; gap:9px;">
+                <div class="field-lbl">ربط رقم البصمة برقم الموظف</div>
+                <div class="form-grid-2">
+                  <div class="field-grp">
+                    <label class="field-lbl" style="font-size:11.5px;">رقم البصمة غير المطابق</label>
+                    <select class="ctrl-select"><option>7</option></select>
+                  </div>
+                  <div class="field-grp">
+                    <label class="field-lbl" style="font-size:11.5px;">الموظف في النظام</label>
+                    <select class="ctrl-select"><option>1001 - بندر بندر الخالدي</option><option>1002 - عمران خان سامي</option></select>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <button type="button" class="btn btn-amber" style="flex:1;" data-toast="تم ربط رقم البصمة 7 بالموظف بنجاح">ربط الرقمين</button>
+                  <span class="field-hint">أرقام بحاجة ربط: 1</span>
+                </div>
+                <div class="field-hint" style="text-align:center;">يُحفظ الربط مرة واحدة ويُستخدم تلقائيًا في الاستيراد الجاي</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <input type="file" id="import-file-input" accept=".xlsx,.xls,.csv" style="display:none;" />
+                  <button type="button" class="btn btn-dark-green" style="min-width:130px;" onclick="document.getElementById('import-file-input').click()">اختيار ملف</button>
+                  <div>
+                    <div id="import-file-name" class="td-bold" style="direction:ltr; text-align:right;">fingerprint_device_export.xlsx</div>
+                    <div class="field-hint">عدد الأسطر في الملف: 13</div>
+                  </div>
+                </div>
+
+                <div class="import-kpis">
+                  <div class="imp-kpi"><div class="imp-kpi-num c-green">3</div><div class="imp-kpi-txt">جاهز للاستيراد</div></div>
+                  <div class="imp-kpi k-red"><div class="imp-kpi-num c-red">1</div><div class="imp-kpi-txt">رقم غير مطابق</div></div>
+                  <div class="imp-kpi k-amber"><div class="imp-kpi-num c-amber">1</div><div class="imp-kpi-txt">وقت ناقص</div></div>
+                  <div class="imp-kpi k-gray"><div class="imp-kpi-num c-muted">0</div><div class="imp-kpi-txt">مكرر</div></div>
+                  <div class="imp-kpi k-amber"><div class="imp-kpi-num c-amber">1</div><div class="imp-kpi-txt">حركة غير واضحة</div></div>
+                </div>
+
+                <div class="table-card">
+                  <div class="table-scroll">
+                    <table class="prime-tbl">
+                      <thead>
+                        <tr>
+                          <th>رقم البصمة</th><th>الموظف</th><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الحالة</th><th>ملاحظة</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>2026/12/01</td><td>07:58</td><td>16:05</td><td><span class="badge b-green">جاهز</span></td><td></td></tr>
+                        <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>2026/12/02</td><td>08:10</td><td>16:30</td><td><span class="badge b-green">جاهز</span></td><td></td></tr>
+                        <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>2026/12/01</td><td>08:20</td><td>—</td><td><span class="badge b-amber">وقت ناقص</span></td><td>بصمة الخروج ناقصة</td></tr>
+                        <tr><td class="td-bold">7</td><td>—</td><td>2026/12/01</td><td>07:50</td><td>16:00</td><td><span class="badge b-red">غير مطابق</span></td><td>الرقم غير موجود في النظام</td></tr>
+                        <tr><td class="td-bold">1004</td><td class="td-bold">سعود عمر البقمي</td><td>2026/12/01</td><td>08:00</td><td>16:00</td><td><span class="badge b-amber">غير واضح</span></td><td>حركة غير واضحة (1)</td></tr>
+                        <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>2026/12/01</td><td>07:45</td><td>15:50</td><td><span class="badge b-green">جاهز</span></td><td></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div class="table-foot-note" style="margin:0;">عرض 1-6 من 6 سجل</div>
+                <button type="button" class="btn btn-green" style="min-width:170px;" data-nav="view-attendance" data-tab="view-attendance" data-toast="تم اعتماد استيراد 3 سجلات حضور بنجاح">اعتماد الاستيراد</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 8: الرواتب (PAYROLL)
+             ================================================================== -->
+        <section id="view-payroll" class="view-screen" data-filter-scope>
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الرواتب</h1></div>
+              <div class="page-sub">مسيرات الرواتب مع ربط الحضور والجزاءات والمكافآت</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-green" data-action="modal" data-modal-title="إضافة سجل راتب جديد" data-modal-kind="add-payroll">+ إضافة سجل راتب</button>
+              <button type="button" class="btn btn-outline" data-action="refresh">تحديث</button>
+              <button type="button" class="btn btn-outline" data-action="export-excel">تصدير Excel</button>
+              <button type="button" class="btn btn-amber" data-toast="تم إنشاء مسير رواتب الشهر الحالي لـ 39 موظفًا">إنشاء رواتب شهر</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val">153</div><div class="kpi-foot" style="text-align:center">إجمالي السجلات</div></div>
+            <div class="kpi-card"><div class="kpi-val c-green">105</div><div class="kpi-foot" style="text-align:center">مصروف</div></div>
+            <div class="kpi-card top-amber"><div class="kpi-val c-amber">48</div><div class="kpi-foot" style="text-align:center">غير مصروف</div></div>
+            <div class="kpi-card"><div class="kpi-val">1,973,240</div><div class="kpi-foot" style="text-align:center">إجمالي صافي الراتب</div></div>
+            <div class="kpi-card top-red"><div class="kpi-val c-red">15,910</div><div class="kpi-foot" style="text-align:center">إجمالي الخصومات</div></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="ctrl-input js-search" placeholder="ابحث بالاسم أو الرقم أو أي قيمة في الجدول" />
+            </div>
+            <select class="ctrl-select js-filter"><option value="">كل الحالات</option><option>مصروف</option><option>غير مصروف</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل القسم</option></select>
+            <select class="ctrl-select js-filter"><option value="">كل الأشهر</option><option>2026/08</option></select>
+            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
+          </div>
+
+          <div class="workspace-split">
+            <div class="table-col">
+              <div class="table-card">
+                <div class="table-scroll">
+                  <table class="prime-tbl">
+                    <thead>
+                      <tr>
+                        <th>رقم الموظف</th><th>اسم الموظف</th><th>الشهر</th><th>الراتب الأساسي</th><th>البدلات</th><th>صافي الراتب</th><th>حالة الصرف</th><th>إجمالي الخصومات</th><th>إجمالي الإضافات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>2026/08</td><td>18,750</td><td>5,620</td><td class="td-bold">24,670</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>300</td></tr>
+                      <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>2026/08</td><td>12,750</td><td>3,190</td><td class="td-bold">16,240</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>300</td></tr>
+                      <tr><td class="td-bold">1005</td><td class="td-bold">محمد حمد الرشيدي</td><td>2026/08</td><td>8,250</td><td>2,060</td><td class="td-bold">10,810</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>500</td></tr>
+                      <tr><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>2026/08</td><td>14,600</td><td>3,650</td><td class="td-bold">18,250</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>2026/08</td><td>5,150</td><td>1,290</td><td class="td-bold">6,440</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1008</td><td class="td-bold">عثمان الطيب سامي</td><td>2026/08</td><td>18,100</td><td>4,520</td><td class="td-bold">22,620</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1009</td><td class="td-bold">أحمد حسن إبراهيم</td><td>2026/08</td><td>9,000</td><td>2,700</td><td class="td-bold">12,200</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>500</td></tr>
+                      <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>2026/08</td><td>17,250</td><td>4,310</td><td class="td-bold">21,560</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1011</td><td class="td-bold">ناصر مشعل الرشيدي</td><td>2026/08</td><td>10,400</td><td>2,600</td><td class="td-bold">13,000</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1012</td><td class="td-bold">هيفاء ناصر الرشيدي</td><td>2026/08</td><td>6,350</td><td>2,220</td><td class="td-bold">8,370</td><td><span class="badge b-green">مصروف</span></td><td>200</td><td>0</td></tr>
+                      <tr><td class="td-bold">1013</td><td class="td-bold">فهد سلطان المالكي</td><td>2026/08</td><td>8,150</td><td>2,440</td><td class="td-bold">10,590</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>2026/08</td><td>8,450</td><td>2,540</td><td class="td-bold">10,990</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1015</td><td class="td-bold">العنود محمد المالكي</td><td>2026/08</td><td>10,900</td><td>3,810</td><td class="td-bold">14,710</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1016</td><td class="td-bold">ناصر سعود العتيبي</td><td>2026/08</td><td>5,500</td><td>1,380</td><td class="td-bold">6,880</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>0</td></tr>
+                      <tr><td class="td-bold">1017</td><td class="td-bold">فيصل طلال المطيري</td><td>2026/08</td><td>5,900</td><td>1,480</td><td class="td-bold">7,880</td><td><span class="badge b-green">مصروف</span></td><td>0</td><td>500</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="table-foot-note js-count-note">عرض 1-15 من 153 سجل</div>
+            </div>
+
+            <aside class="detail-drawer">
+              <div class="drawer-head">تفاصيل سجل راتب</div>
+              <div class="drawer-body js-drawer-body">
+                <div class="drawer-empty">اختر سجلًا من الجدول لعرض تفاصيله والإجراءات المتاحة</div>
+              </div>
+              <div class="drawer-actions">
+                <button type="button" class="btn btn-muted js-need-row" data-drawer-act="تعديل سجل الراتب">تعديل البيانات</button>
+                <div class="drawer-row-2">
+                  <button type="button" class="btn btn-muted js-need-row" data-status-badge="مصروف" data-status-class="b-green">تأكيد الصرف</button>
+                  <button type="button" class="btn btn-muted js-need-row" data-drawer-act="payslip">قسيمة الراتب</button>
+                </div>
+                <button type="button" class="drawer-del-link js-need-row" data-drawer-act="حذف سجل الراتب">حذف سجل راتب</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 9: التقارير (REPORTS)
+             ================================================================== -->
+        <section id="view-reports" class="view-screen">
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">التقارير</h1></div>
+              <div class="page-sub">اختر التقرير وحدد الفترة والقسم والحالة ثم صدّره إلى Excel أو PDF</div>
+            </div>
+          </div>
+
+          <div class="reports-split">
+            <div class="panel-box" style="justify-content:flex-start; gap:10px;">
+              <div class="panel-head" style="margin-bottom:0;">
+                <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">قائمة التقارير</h2></div>
+              </div>
+              <div class="rep-menu-list" id="rep-menu-list">
+                <button type="button" class="rep-menu-item is-selected" data-rep-count="41">تقرير الموظفين</button>
+                <button type="button" class="rep-menu-item" data-rep-count="842">تقرير الحضور والانصراف</button>
+                <button type="button" class="rep-menu-item" data-rep-count="241">تقرير الإجازات</button>
+                <button type="button" class="rep-menu-item" data-rep-count="153">تقرير الرواتب</button>
+                <button type="button" class="rep-menu-item" data-rep-count="41">تقرير العقود</button>
+                <button type="button" class="rep-menu-item" data-rep-count="110">تقرير الوثائق</button>
+                <button type="button" class="rep-menu-item" data-rep-count="28">تقرير العهد والممتلكات</button>
+                <button type="button" class="rep-menu-item" data-rep-count="19">تقرير الجزاءات والمكافآت</button>
+                <button type="button" class="rep-menu-item" data-rep-count="6">تقرير إنهاء الخدمة</button>
+              </div>
+            </div>
+
+            <div class="panel-box" style="justify-content:flex-start; gap:16px;">
+              <div class="panel-head" style="margin-bottom:0;">
+                <div class="panel-title-wrap"><span class="gold-strip"></span><h2 id="selected-report-title" class="panel-title">تقرير الموظفين</h2></div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-grp">
+                  <label class="field-lbl">من تاريخ</label>
+                  <input type="text" class="ctrl-input" placeholder="2026/01/01" />
+                  <span class="field-hint">مثال 2026/01/31 (اتركهما فارغين لكل الفترات)</span>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">إلى تاريخ</label>
+                  <input type="text" class="ctrl-input" placeholder="2026/12/31" />
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">القسم</label>
+                  <select class="ctrl-select" style="width:100%"><option>كل الأقسام</option><option>المالية</option><option>العمليات</option><option>تقنية المعلومات</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">الحالة</label>
+                  <select class="ctrl-select" style="width:100%"><option>كل الحالات</option><option>على رأس العمل</option><option>منتهي</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">رقم الموظف (اختياري)</label>
+                  <input type="text" class="ctrl-input" placeholder="مثال: 1002" />
+                </div>
+              </div>
+
+              <div id="selected-report-count" class="td-bold">عدد السجلات المطابقة: 41</div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <button type="button" class="btn btn-dark-green" style="height:40px;" data-nav="view-report-view" data-tab="view-reports">عرض التقرير</button>
+                <button type="button" class="btn btn-green" style="height:40px;" data-action="export-excel">تصدير Excel</button>
+                <button type="button" class="btn btn-danger" style="height:40px;" data-action="export-pdf">تصدير PDF</button>
+              </div>
+
+              <div class="field-hint">«عرض التقرير» يعرض السجلات والمجاميع داخل البرنامج، والتصدير يطلع بنفس السجلات والمجاميع ويُحفظ في مجلد التصدير</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 10: عرض التقرير (REPORT VIEW)
+             ================================================================== -->
+        <section id="view-report-view" class="view-screen">
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">عرض التقرير</h1></div>
+              <div class="page-sub">تقرير الحضور والانصراف | نظام الموارد البشرية — برايم</div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-outline" style="color:var(--prime-danger); border-color:rgba(200,51,43,0.35);" data-action="export-pdf">تصدير PDF</button>
+              <button type="button" class="btn btn-outline" style="color:var(--prime-green);" data-action="export-excel">تصدير Excel</button>
+              <button type="button" class="btn btn-outline" data-nav="view-reports" data-tab="view-reports">رجوع للتقارير</button>
+            </div>
+          </div>
+
+          <div class="rep-view-filters">
+            <div class="field-grp"><label class="field-lbl">التقرير</label><select class="ctrl-select" style="width:100%"><option>تقرير الحضور والانصراف</option><option>تقرير الموظفين</option><option>تقرير الرواتب</option></select></div>
+            <div class="field-grp"><label class="field-lbl">من تاريخ</label><input type="text" class="ctrl-input" value="2026/12/01" style="text-align:center" /></div>
+            <div class="field-grp"><label class="field-lbl">إلى تاريخ</label><input type="text" class="ctrl-input" value="2026/12/31" style="text-align:center" /></div>
+            <div class="field-grp"><label class="field-lbl">القسم</label><select class="ctrl-select" style="width:100%"><option>كل الأقسام</option></select></div>
+            <div class="field-grp"><label class="field-lbl">الحالة</label><select class="ctrl-select" style="width:100%"><option>كل الحالات</option></select></div>
+            <div class="field-grp"><label class="field-lbl">رقم الموظف</label><input type="text" class="ctrl-input" /></div>
+            <button type="button" class="btn btn-green" data-toast="تم تحديث نتائج التقرير">عرض النتيجة</button>
+          </div>
+
+          <div class="td-bold" style="font-size:12px;">عدد السجلات: 6 | الفترة 2026/12/01 - 2026/12/31</div>
+
+          <div class="table-card" style="flex:1; justify-content:space-between;">
+            <div class="table-scroll">
+              <table class="prime-tbl">
+                <thead>
+                  <tr>
+                    <th>التاريخ</th><th>رقم الموظف</th><th>اسم الموظف</th><th>القسم</th><th>وقت الحضور</th><th>وقت الانصراف</th><th>التأخير (دقيقة)</th><th>الانصراف المبكر (دقيقة)</th><th>ساعات العمل</th><th>ساعات إضافية</th><th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>2026/12/07</td><td class="td-bold">1041</td><td class="td-bold">سلمان خالد الحربي</td><td>تقنية المعلومات</td><td>08:20</td><td>17:00</td><td class="td-bold">10</td><td>0</td><td>8:40</td><td>0:40</td><td><span class="badge b-amber">متأخر</span></td></tr>
+                  <tr><td>2026/12/01</td><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>المالية</td><td>07:58</td><td>16:05</td><td>0</td><td>0</td><td>8:07</td><td>0:07</td><td><span class="badge b-green">حاضر</span></td></tr>
+                  <tr><td>2026/12/02</td><td class="td-bold">1002</td><td class="td-bold">عمران خان سامي</td><td>المالية</td><td>08:10</td><td>16:30</td><td>0</td><td>0</td><td>8:20</td><td>0:20</td><td><span class="badge b-green">حاضر</span></td></tr>
+                  <tr><td>2026/12/01</td><td class="td-bold">1041</td><td class="td-bold">سلمان خالد الحربي</td><td>تقنية المعلومات</td><td>07:50</td><td>16:00</td><td>0</td><td>0</td><td>8:10</td><td>0:10</td><td><span class="badge b-green">حاضر</span></td></tr>
+                  <tr><td>2026/12/01</td><td class="td-bold">1006</td><td class="td-bold">ناصر تركي البقمي</td><td>الشؤون الإدارية</td><td>07:45</td><td>15:50</td><td>0</td><td class="td-bold">10</td><td>8:05</td><td>0:05</td><td><span class="badge b-green">حاضر</span></td></tr>
+                  <tr><td>2026/12/01</td><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>العمليات</td><td>08:20</td><td>16:30</td><td class="td-bold">10</td><td>0</td><td>8:10</td><td>0:10</td><td><span class="badge b-amber">متأخر</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="summary-strip">
+              <span>الإجمالي</span>
+              <div class="summary-nums">
+                <span>1:32</span>
+                <span>49:32</span>
+                <span>10</span>
+                <span>20</span>
+              </div>
+            </div>
+          </div>
+          <div class="table-foot-note">عرض 1-6 من 6 سجل. المجاميع تشمل كل السجلات، والتصدير يطلع بنفس السجلات والمجاميع</div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 11: الإعدادات (SETTINGS)
+             ================================================================== -->
+        <section id="view-settings" class="view-screen">
+          <div class="page-header">
+            <div class="title-block">
+              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الإعدادات</h1></div>
+              <div class="page-sub">إعدادات الدوام والإجازات والتنبيهات والرواتب، والنسخ الاحتياطي ونقل البيانات</div>
+            </div>
+          </div>
+
+          <div class="settings-split">
+            <div class="panel-box" style="justify-content:flex-start; gap:11px;">
+              <div class="panel-head" style="margin-bottom:0;">
+                <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">إعدادات البرنامج</h2></div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-grp">
+                  <label class="field-lbl">اسم الجهة</label>
+                  <input type="text" class="ctrl-input" value="شركة برايم" />
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">عملة النظام</label>
+                  <input type="text" class="ctrl-input" value="ريال سعودي" style="text-align:center; font-weight:700;" />
+                </div>
+
+                <div class="field-grp">
+                  <label class="field-lbl">وقت بداية الدوام</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="08:00" /><span class="unit-tag">مثال 08:00</span></div>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">وقت نهاية الدوام</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="16:00" /><span class="unit-tag">مثال 08:00</span></div>
+                </div>
+
+                <div class="field-grp">
+                  <label class="field-lbl">ساعات العمل المطلوبة يوميًا</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="8" /><span class="unit-tag">ساعة</span></div>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">فترة السماح بالتأخير</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="10" /><span class="unit-tag">دقيقة</span></div>
+                </div>
+
+                <div class="field-grp">
+                  <label class="field-lbl">عطلة نهاية الأسبوع</label>
+                  <select class="ctrl-select" style="width:100%; text-align:center;"><option>جمعة وسبت</option><option>جمعة فقط</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">احتساب أيام الإجازة</label>
+                  <select class="ctrl-select" style="width:100%; text-align:center;"><option>أيام تقويمية</option><option>أيام عمل</option></select>
+                </div>
+
+                <div class="field-grp">
+                  <label class="field-lbl">أجر بدل رصيد الإجازة</label>
+                  <select class="ctrl-select" style="width:100%; text-align:center;"><option>الأجر الشامل (أساسي + بدلات)</option><option>الراتب الأساسي</option></select>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">تنبيه العقود قبل الانتهاء</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="30" /><span class="unit-tag">يوم</span></div>
+                </div>
+
+                <div class="field-grp">
+                  <label class="field-lbl">مدة فترة التجربة</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="90" /><span class="unit-tag">يوم</span></div>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">تنبيه فترة التجربة قبل النهاية</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="7" /><span class="unit-tag">يوم</span></div>
+                </div>
+
+                <div class="field-grp">
+                  <label class="field-lbl">تنبيه الوثائق قبل الانتهاء</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="30" /><span class="unit-tag">يوم</span></div>
+                </div>
+                <div class="field-grp">
+                  <label class="field-lbl">أيام الشهر لاحتساب أجر اليوم</label>
+                  <div class="input-with-unit"><input type="text" class="ctrl-input" value="30" /><span class="unit-tag">يوم</span></div>
+                </div>
+
+                <div class="field-grp">
+                  <label class="field-lbl">معامل الساعة الإضافية</label>
+                  <input type="text" class="ctrl-input" value="1.5" style="text-align:center; font-weight:700;" />
+                </div>
+              </div>
+
+              <div style="margin-top:4px;">
+                <button type="button" id="btn-save-settings" class="btn btn-green" style="min-width:190px; height:38px;">حفظ الإعدادات</button>
+              </div>
+            </div>
+
+            <div class="panel-box" style="justify-content:flex-start; gap:12px;">
+              <div class="panel-head" style="margin-bottom:0;">
+                <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">البيانات والنسخ</h2></div>
+              </div>
+              <div class="backup-stack">
+                <button type="button" class="btn btn-dark-green" data-toast="تم إنشاء نسخة احتياطية كاملة بنجاح">نسخة احتياطية الآن</button>
+                <button type="button" class="btn btn-outline" data-toast="مسار النسخ: C:\PrimeHR\Backups">فتح مجلد النسخ</button>
+                <button type="button" class="btn btn-outline" data-toast="اختر ملف النسخة الاحتياطية (.db / .bak) للاسترجاع">استرجاع نسخة احتياطية</button>
+                <button type="button" class="btn btn-outline" data-toast="فحص السلامة: قاعدة البيانات سليمة 100%">فحص سلامة البيانات</button>
+                <button type="button" class="btn btn-amber" data-toast="تم تجهيز أداة نقل البيانات من الإصدار السابق">نقل البيانات من نسخة سابقة</button>
+                <div class="field-hint" style="text-align:center; line-height:1.6;">النقل من نسخة سابقة يحفظ البيانات ثم يغلق البرنامج، وبعدها تفتحه من جديد</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       INTERACTIVE MODAL DIALOG & TOAST NOTIFICATION
+       ======================================================================== -->
+  <div id="prime-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div id="prime-modal-title" class="modal-title">إجراء</div>
+        <button type="button" id="prime-modal-close" class="modal-x" title="إغلاق">×</button>
+      </div>
+      <div id="prime-modal-body" class="modal-body"></div>
+      <div id="prime-modal-foot" class="modal-foot">
+        <button type="button" id="prime-modal-cancel" class="btn btn-outline">إلغاء</button>
+        <button type="button" id="prime-modal-confirm" class="btn btn-green">حفظ وتأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="prime-toast" class="toast-box"></div>
+
+  <!-- ========================================================================
+       APPLICATION INTERACTIVITY & ELECTRON WINDOW CONTROLS
+       ======================================================================== -->
+  <script>
+    (function () {
+      // 1. Safe Electron IPC Bridge (Works in Electron & normal browsers)
+      let ipc = null;
+      try {
+        if (typeof require === 'function') {
+          ipc = require('electron').ipcRenderer;
+        }
+      } catch (e) {
+        ipc = null;
+      }
+
+      const btnMin = document.getElementById('btn-min');
+      const btnMax = document.getElementById('btn-max');
+      const btnClose = document.getElementById('btn-close');
+
+      if (btnMin) {
+        btnMin.addEventListener('click', () => {
+          if (ipc) ipc.send('window-minimize');
+          else showToast('تم إرسال أمر تصغير النافذة');
+        });
+      }
+
+      if (btnMax) {
+        btnMax.addEventListener('click', () => {
+          if (ipc) {
+            ipc.send('window-maximize');
+          } else {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+              document.exitFullscreen().catch(() => {});
+            }
+          }
+        });
+      }
+
+      if (btnClose) {
+        btnClose.addEventListener('click', () => {
+          if (ipc) ipc.send('window-close');
+          else openExitConfirm();
+        });
+      }
+
+      // 2. Toast Notification Helper
+      const toastEl = document.getElementById('prime-toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-shown');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), 2800);
+      }
+
+      // 3. Save Status State
+      const saveStatusEl = document.getElementById('save-status');
+      const dirtyViews = new Set(['view-attendance', 'view-attendance-import', 'view-payroll', 'view-reports', 'view-report-view']);
+      let hasUserEdits = false;
+
+      function updateSaveIndicator(activeViewId) {
+        if (!saveStatusEl) return;
+        if (hasUserEdits || dirtyViews.has(activeViewId)) {
+          saveStatusEl.textContent = 'توجد تغييرات لم تُحفظ';
+          saveStatusEl.classList.add('has-unsaved');
+        } else {
+          saveStatusEl.textContent = 'جميع البيانات محفوظة';
+          saveStatusEl.classList.remove('has-unsaved');
+        }
+      }
+
+      // 4. Multi-View Navigation (All 11 Screens)
+      const allViews = document.querySelectorAll('.view-screen');
+      const navButtons = document.querySelectorAll('.sidebar .nav-btn');
+
+      function switchView(viewId, tabId) {
+        const target = document.getElementById(viewId);
+        if (!target) return;
+
+        allViews.forEach(v => v.classList.remove('is-visible'));
+        target.classList.add('is-visible');
+
+        const activeTab = tabId || viewId;
+        navButtons.forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tab === activeTab);
+        });
+
+        updateSaveIndicator(viewId);
+      }
+
+      document.addEventListener('click', (e) => {
+        const navTrigger = e.target.closest('[data-nav]');
+        if (navTrigger) {
+          // If inside drawer and requires row first, check selection
+          if (navTrigger.classList.contains('js-need-row')) {
+            const screen = navTrigger.closest('.view-screen');
+            if (!screen || !screen.querySelector('tbody tr.is-selected')) {
+              showToast('الرجاء اختيار سجل من الجدول أولًا');
+              return;
+            }
+          }
+          switchView(navTrigger.dataset.nav, navTrigger.dataset.tab || navTrigger.dataset.nav);
+        }
+
+        const toastTrigger = e.target.closest('[data-toast]');
+        if (toastTrigger) {
+          showToast(toastTrigger.dataset.toast);
+        }
+      });
+
+      // 5. Sidebar Save, Exit, WhatsApp & Support Buttons
+      document.getElementById('btn-sb-save').addEventListener('click', () => {
+        hasUserEdits = false;
+        dirtyViews.clear();
+        updateSaveIndicator('');
+        showToast('تم حفظ جميع التغييرات في قاعدة البيانات بنجاح');
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        hasUserEdits = false;
+        updateSaveIndicator('view-settings');
+        showToast('تم حفظ إعدادات البرنامج بنجاح');
+      });
+
+      function openExitConfirm() {
+        openModal({
+          title: 'تأكيد الخروج من النظام',
+          bodyHtml: '<p style="font-weight:600;">هل أنت متأكد من رغبتك في إغلاق نظام الموارد البشرية – برايم؟</p><p class="field-hint">تأكد من حفظ أي تعديلات معلقة قبل الخروج.</p>',
+          confirmText: 'خروج الآن',
+          confirmClass: 'btn btn-danger',
+          onConfirm: () => {
+            if (ipc) ipc.send('window-close');
+            else showToast('تم إغلاق الجلسة');
+          }
+        });
+      }
+
+      document.getElementById('btn-sb-exit').addEventListener('click', openExitConfirm);
+      document.getElementById('btn-whatsapp').addEventListener('click', () => showToast('الدعم المباشر عبر واتساب: 966500000000+'));
+      document.getElementById('btn-support').addEventListener('click', () => showToast('مركز الدعم الفني لشركة برايم — الإصدار 1.0.0'));
+
+      // 6. Live Table Search & Dropdown Filters
+      document.querySelectorAll('[data-filter-scope]').forEach(scope => {
+        const searchInput = scope.querySelector('.js-search');
+        const selects = Array.from(scope.querySelectorAll('.js-filter'));
+        const rows = Array.from(scope.querySelectorAll('tbody tr'));
+        const countNote = scope.querySelector('.js-count-note');
+        const originalNote = countNote ? countNote.textContent : '';
+
+        function applyFilters() {
+          const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+          const activeFilters = selects.map(s => s.value.trim()).filter(Boolean);
+          let visibleCount = 0;
+
+          rows.forEach(tr => {
+            const text = tr.textContent.toLowerCase();
+            const matchSearch = !q || text.includes(q);
+            const matchSelects = activeFilters.every(val => tr.textContent.includes(val));
+            const show = matchSearch && matchSelects;
+            tr.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+          });
+
+          if (countNote) {
+            countNote.textContent = (q || activeFilters.length)
+              ? `عرض ${visibleCount} سجل مطابق من الجدول`
+              : originalNote;
+          }
+        }
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        selects.forEach(sel => sel.addEventListener('change', applyFilters));
+
+        const clearBtn = scope.querySelector('.js-clear-filters');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            if (searchInput) searchInput.value = '';
+            selects.forEach(sel => { sel.selectedIndex = 0; });
+            applyFilters();
+            showToast('تم مسح جميع الفلاتر');
+          });
+        }
+      });
+
+      // 7. Interactive Row Selection & Left Detail Drawer Population
+      document.querySelectorAll('.workspace-split').forEach(split => {
+        const tbody = split.querySelector('tbody');
+        const headers = Array.from(split.querySelectorAll('thead th')).map(th => th.textContent.trim());
+        const drawerBody = split.querySelector('.js-drawer-body');
+        const drawerBtns = split.querySelectorAll('.js-need-row');
+
+        if (!tbody || !drawerBody) return;
+
+        tbody.addEventListener('click', (e) => {
+          const tr = e.target.closest('tr');
+          if (!tr) return;
+
+          tbody.querySelectorAll('tr').forEach(r => r.classList.remove('is-selected'));
+          tr.classList.add('is-selected');
+
+          const cells = Array.from(tr.children);
+          let html = '<div class="drawer-kv-list">';
+          headers.forEach((h, idx) => {
+            const val = cells[idx] ? cells[idx].textContent.trim() : '—';
+            html += `<div class="drawer-kv"><span>${h}</span><span>${val || '—'}</span></div>`;
+          });
+          html += '</div>';
+          drawerBody.innerHTML = html;
+
+          drawerBtns.forEach(b => b.classList.add('is-ready'));
+        });
+
+        // Drawer Action Buttons
+        drawerBtns.forEach(btn => {
+          if (btn.dataset.nav) return; // Handled by nav listener
+          btn.addEventListener('click', () => {
+            const selectedRow = tbody.querySelector('tr.is-selected');
+            if (!selectedRow) {
+              showToast('الرجاء اختيار سجل من الجدول أولًا');
+              return;
+            }
+
+            // Status badge update button (e.g., Approve / Reject Leave / Confirm Payroll)
+            if (btn.dataset.statusBadge) {
+              const badge = selectedRow.querySelector('.badge');
+              if (badge) {
+                badge.textContent = btn.dataset.statusBadge;
+                badge.className = 'badge ' + btn.dataset.statusClass;
+                selectedRow.click(); // Refresh drawer
+                hasUserEdits = true;
+                updateSaveIndicator(split.closest('.view-screen').id);
+                showToast(`تم تحديث الحالة إلى: ${btn.dataset.statusBadge}`);
+              }
+              return;
+            }
+
+            const act = btn.dataset.drawerAct;
+            const empName = selectedRow.children[1] ? selectedRow.children[1].textContent.trim() : '';
+
+            if (act === 'payslip') {
+              const cells = Array.from(selectedRow.children).map(c => c.textContent.trim());
+              openModal({
+                title: `قسيمة راتب — ${cells[1]}`,
+                bodyHtml: `
+                  <div style="background:var(--prime-cream); border:1px solid var(--prime-border); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+                    <div class="drawer-kv"><span>رقم الموظف</span><span>${cells[0]}</span></div>
+                    <div class="drawer-kv"><span>اسم الموظف</span><span>${cells[1]}</span></div>
+                    <div class="drawer-kv"><span>الشهر</span><span>${cells[2]}</span></div>
+                    <div class="drawer-kv"><span>الراتب الأساسي</span><span>${cells[3]} ريال</span></div>
+                    <div class="drawer-kv"><span>البدلات</span><span>${cells[4]} ريال</span></div>
+                    <div class="drawer-kv"><span>الخصومات / الإضافات</span><span>${cells[7]} / ${cells[8]} ريال</span></div>
+                    <div class="drawer-kv" style="border-bottom:none; padding-top:4px; font-size:13.5px;"><span>صافي الراتب المستحق</span><span style="color:var(--prime-green); font-size:15px;">${cells[5]} ريال سعودي</span></div>
+                  </div>
+                `,
+                confirmText: 'طباعة / تصدير PDF',
+                onConfirm: () => showToast('تم تجهيز قسيمة الراتب للطباعة')
+              });
+              return;
+            }
+
+            if (act && act.startsWith('حذف')) {
+              openModal({
+                title: act,
+                bodyHtml: `<p style="font-weight:600;">هل أنت متأكد من ${act} الخاص بـ <strong>${empName}</strong>؟</p>`,
+                confirmText: 'نعم، حذف',
+                confirmClass: 'btn btn-danger',
+                onConfirm: () => {
+                  selectedRow.remove();
+                  drawerBody.innerHTML = '<div class="drawer-empty">اختر سجلًا من الجدول لعرض تفاصيله والإجراءات المتاحة</div>';
+                  drawerBtns.forEach(b => b.classList.remove('is-ready'));
+                  hasUserEdits = true;
+                  updateSaveIndicator(split.closest('.view-screen').id);
+                  showToast(`تم ${act} بنجاح`);
+                }
+              });
+              return;
+            }
+
+            // Default Edit / Renew Modal
+            openModal({
+              title: `${act} — ${empName}`,
+              bodyHtml: `
+                <div class="field-grp"><label class="field-lbl">اسم الموظف</label><input type="text" class="ctrl-input" value="${empName}" /></div>
+                <div class="field-grp"><label class="field-lbl">ملاحظات الإجراء</label><input type="text" class="ctrl-input" placeholder="أدخل أي تفاصيل إضافية..." /></div>
+              `,
+              confirmText: 'حفظ التعديل',
+              onConfirm: () => {
+                hasUserEdits = true;
+                updateSaveIndicator(split.closest('.view-screen').id);
+                showToast(`تم تنفيذ (${act}) بنجاح`);
+              }
+            });
+          });
+        });
+      });
+
+      // 8. Reports List Selection
+      const repMenu = document.getElementById('rep-menu-list');
+      if (repMenu) {
+        repMenu.addEventListener('click', (e) => {
+          const item = e.target.closest('.rep-menu-item');
+          if (!item) return;
+          repMenu.querySelectorAll('.rep-menu-item').forEach(i => i.classList.remove('is-selected'));
+          item.classList.add('is-selected');
+          document.getElementById('selected-report-title').textContent = item.textContent.trim();
+          document.getElementById('selected-report-count').textContent = `عدد السجلات المطابقة: ${item.dataset.repCount || 41}`;
+        });
+      }
+
+      // 9. Import File Picker Feedback
+      const importInput = document.getElementById('import-file-input');
+      if (importInput) {
+        importInput.addEventListener('change', () => {
+          if (importInput.files && importInput.files[0]) {
+            document.getElementById('import-file-name').textContent = importInput.files[0].name;
+            showToast(`تم تحميل الملف: ${importInput.files[0].name}`);
+          }
+        });
+      }
+
+      // 10. Top Header Action Buttons (Add Modals, Refresh, Export)
+      document.addEventListener('click', (e) => {
+        const actBtn = e.target.closest('[data-action]');
+        if (!actBtn) return;
+
+        const action = actBtn.dataset.action;
+        if (action === 'refresh') {
+          showToast('تم تحديث البيانات من قاعدة البيانات');
+        } else if (action === 'export-excel') {
+          showToast('تم تصدير الجدول إلى ملف Excel بنجاح');
+        } else if (action === 'export-pdf') {
+          showToast('تم إنشاء ملف PDF في مجلد التصدير');
+        } else if (action === 'modal') {
+          const kind = actBtn.dataset.modalKind;
+          let formHtml = '';
+          if (kind === 'add-employee') {
+            formHtml = `
+              <div class="form-grid-2">
+                <div class="field-grp"><label class="field-lbl">رقم الموظف</label><input type="text" class="ctrl-input" value="1042" /></div>
+                <div class="field-grp"><label class="field-lbl">اسم الموظف الكامل</label><input type="text" class="ctrl-input" placeholder="الاسم الرباعي" /></div>
+                <div class="field-grp"><label class="field-lbl">القسم</label><select class="ctrl-select" style="width:100%"><option>المالية</option><option>العمليات</option><option>تقنية المعلومات</option><option>خدمة العملاء</option></select></div>
+                <div class="field-grp"><label class="field-lbl">الفرع</label><select class="ctrl-select" style="width:100%"><option>الرياض</option><option>جدة</option><option>الدمام</option></select></div>
+                <div class="field-grp"><label class="field-lbl">المسمى الوظيفي</label><input type="text" class="ctrl-input" placeholder="مثال: محاسب" /></div>
+                <div class="field-grp"><label class="field-lbl">إجمالي الراتب</label><input type="number" class="ctrl-input" placeholder="8500" /></div>
+              </div>
+            `;
+          } else {
+            formHtml = `
+              <div class="form-grid-2">
+                <div class="field-grp"><label class="field-lbl">رقم الموظف</label><input type="text" class="ctrl-input" placeholder="1001" /></div>
+                <div class="field-grp"><label class="field-lbl">التاريخ</label><input type="text" class="ctrl-input" value="2026/12/11" /></div>
+              </div>
+              <div class="field-grp"><label class="field-lbl">التفاصيل / البيان</label><input type="text" class="ctrl-input" placeholder="أدخل البيانات المطلوبة..." /></div>
+            `;
+          }
+
+          openModal({
+            title: actBtn.dataset.modalTitle || 'إضافة سجل جديد',
+            bodyHtml: formHtml,
+            confirmText: 'حفظ السجل',
+            onConfirm: () => {
+              hasUserEdits = true;
+              const currentView = document.querySelector('.view-screen.is-visible');
+              updateSaveIndicator(currentView ? currentView.id : '');
+              showToast('تمت الإضافة بنجاح');
+            }
+          });
+        }
+      });
+
+      // 11. Modal Controller
+      const modalBackdrop = document.getElementById('prime-modal');
+      const modalTitleEl = document.getElementById('prime-modal-title');
+      const modalBodyEl = document.getElementById('prime-modal-body');
+      const modalConfirmBtn = document.getElementById('prime-modal-confirm');
+      let currentConfirmHandler = null;
+
+      function openModal({ title, bodyHtml, confirmText = 'تأكيد', confirmClass = 'btn btn-green', onConfirm }) {
+        modalTitleEl.textContent = title;
+        modalBodyEl.innerHTML = bodyHtml;
+        modalConfirmBtn.textContent = confirmText;
+        modalConfirmBtn.className = confirmClass;
+        currentConfirmHandler = onConfirm || null;
+        modalBackdrop.classList.add('is-open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('is-open');
+        currentConfirmHandler = null;
+      }
+
+      document.getElementById('prime-modal-close').addEventListener('click', closeModal);
+      document.getElementById('prime-modal-cancel').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      modalConfirmBtn.addEventListener('click', () => {
+        const fn = currentConfirmHandler;
+        closeModal();
+        if (fn) fn();
+      });
+    })();
+  </script>
+
+</body>
+</html>
