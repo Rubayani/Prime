@@ -1363,6 +1363,20 @@
       <!-- Mobile Slide-Over Backdrop -->
       <div class="drawer-backdrop" id="drawer-backdrop"></div>
 
+<!-- Login Overlay -->
+<div id="loginOverlay" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:9999;direction:rtl;">
+  <form id="loginForm" style="background:#1e293b;padding:32px;border-radius:12px;width:100%;max-width:380px;color:#f8fafc;box-shadow:0 20px 40px rgba(0,0,0,.4);">
+    <h2 style="margin:0 0 8px;font-size:20px;">نظام برايم لإدارة الموارد البشرية</h2>
+    <p style="margin:0 0 20px;color:#94a3b8;font-size:13px;">تسجيل الدخول للمتابعة</p>
+    <div id="loginError" style="display:none;background:#7f1d1d;color:#fecaca;padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;"></div>
+    <label style="display:block;margin-bottom:6px;font-size:13px;">اسم المستخدم</label>
+    <input id="loginUser" type="text" required autocomplete="username" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:14px;box-sizing:border-box;">
+    <label style="display:block;margin-bottom:6px;font-size:13px;">كلمة المرور</label>
+    <input id="loginPass" type="password" required autocomplete="current-password" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:20px;box-sizing:border-box;">
+    <button type="submit" style="width:100%;padding:11px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">دخول</button>
+  </form>
+</div>
+      
       <!-- ====================================================================
            3. BRAND SIDEBAR (FIXED RIGHT ON DESKTOP / SLIDE-OVER ON MOBILE)
            ==================================================================== -->
@@ -2557,5 +2571,57 @@
       });
     })();
   </script>
+
+  <!-- 7. API CLIENT & AUTHENTICATION -->
+  <script src="api.js"></script>
+  <script>
+    function applyRBAC() {
+      document.querySelectorAll('[data-module]').forEach((el) => {
+        const mod = el.getAttribute('data-module');
+        const act = el.getAttribute('data-action') || 'can_view';
+        el.style.display = PrimeAPI.can(mod, act) ? '' : 'none';
+      });
+      const user = PrimeAPI.getUser();
+      const badge = document.getElementById('currentUserName');
+      if (badge && user) badge.textContent = `${user.full_name} (${user.role_key})`;
+    }
+
+    async function initApp() {
+      if (!PrimeAPI.getToken()) {
+        document.getElementById('loginOverlay').style.display = 'flex';
+        return;
+      }
+      try {
+        const session = await PrimeAPI.json('/api/auth/me');
+        PrimeAPI.saveSession({ token: PrimeAPI.getToken(), ...session });
+        document.getElementById('loginOverlay').style.display = 'none';
+        applyRBAC();
+        if (typeof loadEmployees === 'function') await loadEmployees();
+      } catch {
+        document.getElementById('loginOverlay').style.display = 'flex';
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      errBox.style.display = 'none';
+      try {
+        await PrimeAPI.login(
+          document.getElementById('loginUser').value,
+          document.getElementById('loginPass').value
+        );
+        document.getElementById('loginOverlay').style.display = 'none';
+        applyRBAC();
+        if (typeof loadEmployees === 'function') await loadEmployees();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'block';
+      }
+    });
+
+    initApp();
+  </script>
+  
 </body>
 </html>
