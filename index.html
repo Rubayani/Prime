@@ -2598,7 +2598,23 @@
             }
           }
         });
-      }
+        document.getElementById('btn-fill-dummy-emp')?.addEventListener('click', () => {
+  const rand4 = Math.floor(1000 + Math.random() * 9000);
+  const rand9 = Math.floor(100000000 + Math.random() * 900000000);
+  const names = ['سلمان فهد القحطاني', 'عبدالله ناصر العتيبي', 'فيصل سعد الدوسري', 'نورة محمد الحربي'];
+  document.getElementById('new-emp-code').value = `EMP-${rand4}`;
+  document.getElementById('new-emp-name').value = names[rand4 % names.length];
+  document.getElementById('new-emp-nid').value = `1${rand9}`;
+  document.getElementById('new-emp-nat').value = 'saudi';
+  document.getElementById('new-emp-hire').value = '2026-01-15';
+  document.getElementById('new-emp-role').value = 'أخصائي عمليات';
+  document.getElementById('new-emp-basic').value = '8000';
+  document.getElementById('new-emp-housing').value = '2000';
+  document.getElementById('new-emp-transport').value = '800';
+  document.getElementById('new-emp-bank').value = 'Al Rajhi';
+  document.getElementById('new-emp-iban').value = `SA448000000060801016${rand4}`;
+});
+    }
 
       document.getElementById('btn-dash-add-emp')?.addEventListener('click', openAddEmployeeModal);
       document.getElementById('btn-emp-add')?.addEventListener('click', openAddEmployeeModal);
@@ -2682,22 +2698,7 @@
           }
         });
       });
-document.getElementById('btn-fill-dummy-emp')?.addEventListener('click', () => {
-  const rand4 = Math.floor(1000 + Math.random() * 9000);
-  const rand9 = Math.floor(100000000 + Math.random() * 900000000);
-  const names = ['سلمان فهد القحطاني', 'عبدالله ناصر العتيبي', 'فيصل سعد الدوسري', 'نورة محمد الحربي'];
-  document.getElementById('new-emp-code').value = `EMP-${rand4}`;
-  document.getElementById('new-emp-name').value = names[rand4 % names.length];
-  document.getElementById('new-emp-nid').value = `1${rand9}`;
-  document.getElementById('new-emp-nat').value = 'saudi';
-  document.getElementById('new-emp-hire').value = '2026-01-15';
-  document.getElementById('new-emp-role').value = 'أخصائي عمليات';
-  document.getElementById('new-emp-basic').value = '8000';
-  document.getElementById('new-emp-housing').value = '2000';
-  document.getElementById('new-emp-transport').value = '800';
-  document.getElementById('new-emp-bank').value = 'Al Rajhi';
-  document.getElementById('new-emp-iban').value = `SA448000000060801016${rand4}`;
-});
+
       // Leaves Loader, Request & Approve/Reject
       async function loadLeaves() {
         const { leaves } = await PrimeAPI.json('/api/hr/leaves');
