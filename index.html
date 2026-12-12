@@ -2574,7 +2574,7 @@
           confirmText: 'حفظ الموظف',
           onConfirm: async () => {
             try {
-              await PrimeAPI.json('/api/hr/employees', {
+              const res = await PrimeAPI.json('/api/hr/employees', {
                 method: 'POST',
                 body: JSON.stringify({
                   emp_code: document.getElementById('new-emp-code').value,
@@ -2590,6 +2590,12 @@
                   iban: document.getElementById('new-emp-iban').value || null
                 })
               });
+
+              if (res.employee) {
+                cachedEmployees.unshift(res.employee);
+                renderEmployeesTable();
+                renderDashboard();
+              }
               await loadEmployeesAndContracts();
               markSaved('تم حفظ الموظف والعقد في قاعدة البيانات بنجاح');
               switchView('view-employees');
