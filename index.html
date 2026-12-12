@@ -5,2137 +5,449 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>برايم | نظام الموارد البشرية</title>
   <style>
-    /* ==========================================================================
-       1. BRAND DESIGN TOKENS & RESET
-       ========================================================================== */
     :root {
       --prime-green: #0D542E;
       --prime-green-dark: #083B20;
-      --prime-green-mid: #146E3E;
-      --prime-green-soft: #E7F3EC;
-      --prime-amber: #FDB813;
-      --prime-amber-hover: #E8A608;
-      --prime-amber-soft: #FEF5DC;
-      --prime-cream: #FAF7EB;
-      --prime-cream-deep: #F2EDD8;
-      --prime-white: #FFFFFF;
-      --prime-ink: #1E2923;
-      --prime-muted: #5A7063;
-      --prime-border: #DFD9C3;
-      --prime-danger: #C8332B;
-      --prime-danger-soft: #FDECEC;
-      --prime-success: #137A42;
-      --prime-success-soft: #E3F6EC;
-      --prime-warning: #B47800;
-      --prime-warning-soft: #FFF4D6;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-      font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
-      background: var(--prime-cream);
-      color: var(--prime-ink);
-      font-size: 13.5px;
-      line-height: 1.5;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ==========================================================================
-       2. ENVIRONMENT-AWARE ELECTRON TITLE BAR (HIDDEN IN BROWSERS BY DEFAULT)
-       ========================================================================== */
-    .electron-titlebar {
-      display: none;
-      height: 34px;
-      background: var(--prime-cream-deep);
-      border-bottom: 1px solid #DFD8C0;
-      flex-direction: row-reverse; /* Controls on RIGHT, Title on LEFT */
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 0 0 14px;
-      -webkit-app-region: drag;
-      user-select: none;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 9000;
-    }
-
-    body.is-electron .electron-titlebar {
-      display: flex;
-    }
-
-    .electron-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--prime-green-dark);
-      -webkit-app-region: drag;
-    }
-
-    .win-badge {
-      width: 20px;
-      height: 20px;
-      border-radius: 5px;
-      background: var(--prime-green);
-      color: var(--prime-amber);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 900;
-    }
-
-    .electron-controls {
-      display: flex;
-      flex-direction: row-reverse; /* Close outer-right, Max center, Min inner */
-      align-items: stretch;
-      height: 100%;
-      -webkit-app-region: no-drag;
-    }
-
-    .electron-controls button {
-      -webkit-app-region: no-drag;
-      border: none;
-      background: transparent;
-      width: 46px;
-      height: 100%;
-      font-family: Arial, sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--prime-green-dark);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    #btn-min:hover,
-    #btn-max:hover {
-      background-color: rgba(13, 84, 46, 0.14);
-      color: var(--prime-green);
-    }
-
-    #btn-close:hover {
-      background-color: #C62828;
-      color: #FFFFFF;
-    }
-
-    /* ==========================================================================
-       3. APP SHELL & DESKTOP SIDEBAR (> 900px)
-       ========================================================================== */
-    .app-frame {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--prime-cream);
-    }
-
-    body.is-electron .app-frame {
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .app-shell {
-      display: flex;
-      flex: 1;
-      min-height: 100vh;
-    }
-
-    body.is-electron .app-shell {
-      min-height: 0;
-      height: calc(100vh - 34px);
-      overflow: hidden;
-    }
-
-    /* Mobile Top Header Bar (Hidden on Desktop) */
-    .mobile-topbar {
-      display: none;
-    }
-
-    .drawer-backdrop {
-      display: none;
-    }
-
-    /* Right Forest-Green Sidebar */
-    .sidebar {
-      width: 240px;
-      background: var(--prime-green);
-      color: var(--prime-cream);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex-shrink: 0;
-      border-left: 1px solid var(--prime-green-dark);
-      overflow-y: auto;
-      z-index: 200;
-    }
-
-    .brand-box {
-      padding: 16px 14px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      border-bottom: 2px solid var(--prime-amber);
-      background: rgba(8, 59, 32, 0.35);
-      position: relative;
-    }
-
-    .drawer-close-btn {
-      display: none;
-    }
-
-    .brand-sub {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--prime-cream);
-      letter-spacing: 0.2px;
-    }
-
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      padding: 10px 10px;
-      gap: 4px;
-    }
-
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      border: none;
-      background: transparent;
-      border-radius: 10px;
-      text-align: right;
-      padding: 10px 14px;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #E3EFE8;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-      user-select: none;
-    }
-
-    .nav-btn svg {
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
-    }
-
-    .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
-    }
-
-    .nav-btn.is-active {
-      background: var(--prime-cream);
-      color: var(--prime-green);
-      box-shadow: inset -4px 0 0 var(--prime-amber), 0 2px 6px rgba(8, 59, 32, 0.22);
-      font-weight: 800;
-    }
-
-    /* Sidebar Footer */
-    .sb-foot {
-      padding: 12px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .save-note {
-      text-align: center;
-      font-size: 11.5px;
-      font-weight: 700;
-      min-height: 18px;
-      color: #B8D4C4;
-      transition: color 0.2s ease;
-    }
-
-    .save-note.has-unsaved {
-      color: var(--prime-amber);
-    }
-
-    .sb-btn {
-      width: 100%;
-      padding: 9px 12px;
-      border: none;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .sb-btn:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
-
-    .sb-btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-sb-save {
-      background: var(--prime-amber);
-      color: var(--prime-green-dark);
-    }
-
-    .btn-sb-exit {
-      background: var(--prime-danger);
-      color: #FFFFFF;
-    }
-
-    .sb-icons {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 4px;
-    }
-
-    .circle-ico {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .circle-ico:hover {
-      transform: scale(1.08);
-    }
-
-    /* ==========================================================================
-       4. MAIN WORKSPACE & SHARED UI COMPONENTS
-       ========================================================================== */
-    .main-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: var(--prime-cream);
-      overflow-y: auto;
-    }
-
-    .view-screen {
-      display: none;
-      flex-direction: column;
-      flex: 1;
-      padding: 18px 24px 28px;
-      gap: 14px;
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .view-screen.is-visible {
-      display: flex;
-    }
-
-    /* Page Header */
-    .page-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .title-block {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .accent-bar {
-      width: 5px;
-      height: 26px;
-      background: var(--prime-green);
-      border-radius: 3px;
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .accent-bar::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 5px;
-      height: 8px;
-      background: var(--prime-amber);
-      border-radius: 3px;
-    }
-
-    .page-h1 {
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--prime-green-dark);
-      line-height: 1.25;
-    }
-
-    .page-sub {
-      font-size: 12px;
-      color: var(--prime-muted);
-      padding-right: 15px;
-      margin-top: 2px;
-      font-weight: 600;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Buttons */
-    .btn {
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 12.5px;
-      border-radius: 8px;
-      padding: 7px 14px;
-      min-height: 36px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1.5px solid transparent;
-      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-      user-select: none;
-      white-space: nowrap;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: scale(0.98); }
-
-    .btn-sm {
-      min-height: 28px;
-      padding: 3px 10px;
-      font-size: 11.5px;
-      border-radius: 6px;
-    }
-
-    .btn-green {
-      background: var(--prime-green);
-      color: var(--prime-white);
-      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.2);
-    }
-    .btn-green:hover { background: var(--prime-green-mid); }
-
-    .btn-amber {
-      background: var(--prime-amber);
-      color: var(--prime-green-dark);
-    }
-    .btn-amber:hover { background: var(--prime-amber-hover); }
-
-    .btn-danger {
-      background: var(--prime-danger);
-      color: #FFFFFF;
-    }
-    .btn-danger:hover { filter: brightness(1.08); }
-
-    .btn-outline {
-      background: var(--prime-white);
-      color: var(--prime-green-dark);
-      border-color: var(--prime-border);
-    }
-    .btn-outline:hover {
-      background: var(--prime-cream-deep);
-      border-color: var(--prime-green);
-    }
-
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-    }
-
-    .kpi-card {
-      background: var(--prime-white);
-      border: 1px solid var(--prime-border);
-      border-top: 4px solid var(--prime-green);
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 94px;
-      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(13, 84, 46, 0.08);
-    }
-
-    .kpi-card.top-amber { border-top-color: var(--prime-amber); }
-    .kpi-card.top-red { border-top-color: var(--prime-danger); }
-
-    .kpi-top {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .kpi-ico {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .ico-green { background: var(--prime-green-soft); color: var(--prime-green); }
-    .ico-amber { background: var(--prime-amber-soft); color: var(--prime-warning); }
-    .ico-red   { background: var(--prime-danger-soft); color: var(--prime-danger); }
-
-    .kpi-lbl {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--prime-muted);
-    }
-
-    .kpi-val {
-      font-size: 24px;
-      font-weight: 800;
-      text-align: center;
-      color: var(--prime-green-dark);
-      line-height: 1.25;
-      margin: 4px 0;
-    }
-
-    .kpi-val.c-green { color: var(--prime-green); }
-    .kpi-val.c-amber { color: #C48200; }
-    .kpi-val.c-red   { color: var(--prime-danger); }
-
-    .kpi-foot {
-      font-size: 11px;
-      color: var(--prime-muted);
-      font-weight: 600;
-    }
-
-    /* Filter Toolbar */
-    .filter-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 220px;
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-box svg {
-      position: absolute;
-      right: 11px;
-      width: 15px;
-      height: 15px;
-      color: var(--prime-muted);
-      pointer-events: none;
-    }
-
-    .ctrl-input,
-    .ctrl-select {
-      height: 36px;
-      background: var(--prime-white);
-      border: 1px solid var(--prime-border);
-      border-radius: 8px;
-      padding: 0 12px;
-      font-family: inherit;
-      font-size: 12.5px;
-      color: var(--prime-ink);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-box .ctrl-input {
-      width: 100%;
-      padding-right: 34px;
-    }
-
-    .ctrl-select {
-      min-width: 145px;
-      cursor: pointer;
-    }
-
-    .ctrl-input:focus,
-    .ctrl-select:focus {
-      border-color: var(--prime-green);
-      box-shadow: 0 0 0 3px rgba(13, 84, 46, 0.12);
-    }
-
-    /* Workspace Split: Table + Detail Card */
-    .workspace-split {
-      display: flex;
-      gap: 14px;
-      flex: 1;
-      min-height: 0;
-      align-items: flex-start;
-    }
-
-    .table-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      width: 100%;
-    }
-
-    .table-card {
-      background: var(--prime-white);
-      border: 1px solid var(--prime-border);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
-      width: 100%;
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      width: 100%;
-    }
-
-    table.prime-tbl {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: center;
-      font-size: 12.5px;
-    }
-
-    table.prime-tbl thead tr {
-      background: var(--prime-green);
-      color: var(--prime-cream);
-      border-bottom: 2px solid var(--prime-amber);
-    }
-
-    table.prime-tbl th {
-      padding: 10px 12px;
-      font-weight: 700;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    table.prime-tbl td {
-      padding: 8px 12px;
-      border-bottom: 1px solid #F1ECE0;
-      color: var(--prime-ink);
-      white-space: nowrap;
-    }
-
-    table.prime-tbl tbody tr {
-      cursor: pointer;
-      transition: background-color 0.12s ease;
-    }
-
-    table.prime-tbl tbody tr:nth-child(even) {
-      background: #FCFBF6;
-    }
-
-    table.prime-tbl tbody tr:hover {
-      background: var(--prime-amber-soft);
-    }
-
-    table.prime-tbl tbody tr.is-selected {
-      background: var(--prime-green-soft) !important;
-      box-shadow: inset -4px 0 0 var(--prime-green);
-    }
-
-    .td-bold {
-      font-weight: 700;
-      color: var(--prime-green-dark);
-    }
-
-    .table-foot-note {
-      font-size: 11.5px;
-      color: var(--prime-muted);
-      font-weight: 600;
-      margin-top: 8px;
-      text-align: left;
-    }
-
-    /* Status Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 84px;
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
-    .b-green {
-      background: var(--prime-success-soft);
-      color: var(--prime-success);
-      border: 1px solid rgba(19, 122, 66, 0.22);
-    }
-
-    .b-red {
-      background: var(--prime-danger-soft);
-      color: var(--prime-danger);
-      border: 1px solid rgba(200, 51, 43, 0.22);
-    }
-
-    .b-amber {
-      background: var(--prime-warning-soft);
-      color: var(--prime-warning);
-      border: 1px solid rgba(253, 184, 19, 0.45);
-    }
-
-    .b-gray {
-      background: #F1EFE8;
-      color: #5A635E;
-      border: 1px solid #DFDCD0;
-    }
-
-    /* Detail Card (Right/Left Profile Card) */
-    .detail-drawer {
-      width: 265px;
-      background: var(--prime-white);
-      border: 1px solid var(--prime-border);
-      border-top: 4px solid var(--prime-amber);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
-      gap: 12px;
-    }
-
-    .drawer-head {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--prime-green-dark);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--prime-cream-deep);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .drawer-head::before {
-      content: "";
-      width: 4px;
-      height: 15px;
-      background: var(--prime-green);
-      border-radius: 2px;
-    }
-
-    .drawer-empty {
-      text-align: center;
-      color: var(--prime-muted);
-      font-size: 12px;
-      padding: 18px 8px;
-      line-height: 1.6;
-    }
-
-    .drawer-kv-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .drawer-kv {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px dashed #ECE6D3;
-      font-size: 12px;
-    }
-
-    .drawer-kv span:first-child {
-      color: var(--prime-muted);
-      font-weight: 600;
-    }
-
-    .drawer-kv span:last-child {
-      color: var(--prime-green-dark);
-      font-weight: 700;
-      text-align: left;
-    }
-
-    /* Dashboard 3-Column Bottom Grid */
-    .dash-bottom {
-      display: grid;
-      grid-template-columns: 1fr 1fr 0.9fr;
-      gap: 14px;
-      flex: 1;
-    }
-
-    .panel-box {
-      background: var(--prime-white);
-      border: 1px solid var(--prime-border);
-      border-radius: 10px;
-      padding: 15px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 2px 6px rgba(13, 84, 46, 0.04);
-      gap: 10px;
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 9px;
-      border-bottom: 1px solid var(--prime-cream-deep);
-      margin-bottom: 4px;
-    }
-
-    .panel-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .gold-strip {
-      width: 4px;
-      height: 17px;
-      background: var(--prime-amber);
-      border-radius: 2px;
-    }
-
-    .panel-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--prime-green-dark);
-    }
-
-    .panel-meta {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--prime-muted);
-    }
-
-    .panel-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .panel-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 6px;
-      border-bottom: 1px solid #F3EFE0;
-      border-radius: 6px;
-      gap: 8px;
-    }
-
-    .panel-row:hover {
-      background: var(--prime-cream);
-    }
-
-    .panel-row:last-child {
-      border-bottom: none;
-    }
-
-    .row-main {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--prime-green-dark);
-    }
-
-    .row-sub {
-      font-size: 11px;
-      color: var(--prime-muted);
-    }
-
-    .alert-sq {
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      background: var(--prime-danger);
-      flex-shrink: 0;
-    }
-
-    .dept-item {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding: 6px 0;
-    }
-
-    .dept-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--prime-green-dark);
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--prime-cream-deep);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--prime-amber) 0%, var(--prime-green) 100%);
-      border-radius: 99px;
-    }
-
-    .view-all-btn {
-      width: 100%;
-      height: 36px;
-      background: var(--prime-cream);
-      border: 1px solid var(--prime-border);
-      border-radius: 8px;
-      color: var(--prime-green);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .view-all-btn:hover {
-      background: var(--prime-green);
-      color: var(--prime-white);
-      border-color: var(--prime-green);
-    }
-
-    /* Reports & Settings Grids */
-    .cards-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .field-grp {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field-lbl {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--prime-green-dark);
-    }
-
-    .field-hint {
-      font-size: 11px;
-      color: var(--prime-muted);
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: var(--prime-cream);
-      border: 1px solid var(--prime-border);
-      border-radius: 8px;
-      gap: 10px;
-    }
-
-    .toggle-switch {
-      width: 42px;
-      height: 22px;
-      accent-color: var(--prime-green);
-      cursor: pointer;
-    }
-
-    /* ==========================================================================
-       5. MODALS & TOAST NOTIFICATIONS
-       ========================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 59, 32, 0.54);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      padding: 16px;
-    }
-
-    .modal-backdrop.is-open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: var(--prime-white);
-      border: 1px solid var(--prime-border);
-      border-top: 5px solid var(--prime-green);
-      border-radius: 12px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: 0 18px 40px rgba(8, 59, 32, 0.28);
-      animation: modalPop 0.16s ease-out;
-    }
-
-    @keyframes modalPop {
-      from { opacity: 0; transform: translateY(10px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .modal-head {
-      padding: 14px 18px;
-      background: var(--prime-cream);
-      border-bottom: 1px solid var(--prime-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--prime-green-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-title::before {
-      content: "";
-      width: 4px;
-      height: 16px;
-      background: var(--prime-amber);
-      border-radius: 2px;
-    }
-
-    .modal-x {
-      background: transparent;
-      border: none;
-      font-size: 22px;
-      color: var(--prime-muted);
-      cursor: pointer;
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-x:hover {
-      background: var(--prime-danger-soft);
-      color: var(--prime-danger);
-    }
-
-    .modal-body {
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .modal-foot {
-      padding: 12px 18px;
-      background: var(--prime-cream);
-      border-top: 1px solid var(--prime-border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .toast-box {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      right: auto;
-      max-width: calc(100vw - 40px);
-      background: var(--prime-green-dark);
-      color: var(--prime-cream);
-      border-right: 4px solid var(--prime-amber);
-      padding: 11px 16px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(8, 59, 32, 0.3);
-      z-index: 11000;
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .toast-box.is-shown {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ==========================================================================
-       6. MOBILE-FIRST & TABLET RESPONSIVE LAYOUT (<= 900px)
-       ========================================================================== */
-    @media (max-width: 1150px) {
-      .kpi-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .dash-bottom {
-        grid-template-columns: 1fr;
-      }
-      .workspace-split {
-        flex-direction: column;
-      }
-      .detail-drawer {
-        width: 100%;
-      }
-    }
-
-    @media (max-width: 900px) {
-      .app-shell {
-        flex-direction: column;
-        min-height: 100vh;
-      }
-
-      /* Compact Sticky Mobile Top Bar (~54px height) */
-      .mobile-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 54px;
-        background: var(--prime-green);
-        color: var(--prime-cream);
-        padding: 0 14px;
-        position: sticky;
-        top: 0;
-        z-index: 500;
-        border-bottom: 2px solid var(--prime-amber);
-        box-shadow: 0 2px 10px rgba(8, 59, 32, 0.22);
-      }
-
-      .mobile-brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .mobile-brand-title {
-        font-size: 15px;
-        font-weight: 800;
-        color: var(--prime-cream);
-        line-height: 1.15;
-      }
-
-      .mobile-brand-sub {
-        font-size: 10.5px;
-        color: var(--prime-amber);
-        font-weight: 700;
-      }
-
-      .mobile-top-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .mobile-save-btn {
-        background: var(--prime-amber);
-        color: var(--prime-green-dark);
-        border: none;
-        border-radius: 7px;
-        padding: 6px 12px;
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 800;
-        cursor: pointer;
-      }
-
-      .hamburger-btn {
-        width: 38px;
-        height: 38px;
-        border-radius: 8px;
-        border: 1px solid rgba(250, 247, 235, 0.28);
-        background: rgba(8, 59, 32, 0.45);
-        color: var(--prime-cream);
-        font-size: 20px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-      }
-
-      /* Slide-Over Navigation Drawer */
-      .drawer-backdrop {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: rgba(8, 59, 32, 0.55);
-        backdrop-filter: blur(2px);
-        z-index: 900;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.22s ease;
-      }
-
-      .drawer-backdrop.is-open {
-        opacity: 1;
-        pointer-events: auto;
-      }
-
-      .sidebar {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: 275px;
-        max-width: 82vw;
-        z-index: 1000;
-        transform: translateX(105%);
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-        box-shadow: -8px 0 28px rgba(8, 59, 32, 0.35);
-      }
-
-      .sidebar.is-open {
-        transform: translateX(0);
-      }
-
-      .drawer-close-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        border: 1px solid rgba(250, 247, 235, 0.25);
-        background: rgba(8, 59, 32, 0.5);
-        color: var(--prime-cream);
-        font-size: 19px;
-        cursor: pointer;
-      }
-
-      /* Main Content Area Adjustments */
-      .view-screen {
-        padding: 14px 14px 28px;
-        gap: 12px;
-      }
-
-      .page-h1 {
-        font-size: 18px;
-      }
-
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 9px;
-      }
-
-      .kpi-grid .kpi-card:last-child:nth-child(odd) {
-        grid-column: 1 / -1;
-      }
-
-      .kpi-val {
-        font-size: 20px;
-      }
-
-      .filter-bar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .search-box,
-      .ctrl-select,
-      .filter-bar .btn {
-        width: 100%;
-        min-width: 0;
-      }
-
-      .cards-grid-2,
-      .form-grid-2 {
-        grid-template-columns: 1fr;
-      }
-
-      .header-actions {
-        width: 100%;
-      }
-
-      .header-actions .btn {
-        flex: 1;
-      }
-
-      .toast-box {
-        left: 14px;
-        right: 14px;
-        bottom: 14px;
-        text-align: center;
-      }
+      --prime-green-light: #ECFDF5;
+      --prime-accent: #16A34A;
+      --prime-bg: #F1F5F9;
+      --prime-card: #FFFFFF;
+      --prime-border: #E2E8F0;
+      --prime-text: #0F172A;
+      --prime-muted: #64748B;
+      --prime-danger: #DC2626;
+      --prime-warning: #D97706;
+      --prime-success: #15803D;
+      --sidebar-w: 250px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--prime-bg); color: var(--prime-text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Electron Custom Titlebar */
+    .electron-bar { display: none; height: 34px; background: var(--prime-green-dark); color: #fff; align-items: center; justify-content: space-between; padding: 0 12px; -webkit-app-region: drag; user-select: none; font-size: 12.5px; }
+    body.is-electron .electron-bar { display: flex; }
+    .electron-controls { display: flex; gap: 6px; -webkit-app-region: no-drag; }
+    .electron-controls button { background: transparent; border: none; color: #fff; width: 28px; height: 24px; border-radius: 4px; cursor: pointer; }
+    .electron-controls button:hover { background: rgba(255,255,255,0.15); }
+    .electron-controls button.close:hover { background: #dc2626; }
+
+    /* App Layout */
+    .app-shell { display: flex; flex: 1; min-height: 0; }
+    .sidebar { width: var(--sidebar-w); background: var(--prime-green-dark); color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 18px 12px; transition: transform 0.25s ease; z-index: 50; }
+    .brand-box { padding: 8px 10px 18px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px; }
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 12px; color: #A7F3D0; margin-top: 3px; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-radius: 8px; background: transparent; color: #E2E8F0; font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: right; transition: 0.15s; }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-btn.is-active { background: var(--prime-accent); color: #fff; }
+    .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Main Area */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 58px; background: var(--prime-card); border-bottom: 1px solid var(--prime-border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: sticky; top: 0; z-index: 30; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .mobile-menu-btn { display: none; background: var(--prime-green); color: #fff; border: none; padding: 7px 11px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .user-pill { background: var(--prime-green-light); color: var(--prime-green); padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; }
+    .content-wrap { padding: 20px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    /* Views */
+    .view-screen { display: none; }
+    .view-screen.is-visible { display: block; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .page-title { font-size: 20px; font-weight: 700; color: var(--prime-text); }
+    .page-desc { font-size: 13px; color: var(--prime-muted); margin-top: 2px; }
+
+    /* Cards & KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: var(--prime-card); border: 1px solid var(--prime-border); border-radius: 10px; padding: 16px; }
+    .kpi-label { font-size: 12.5px; color: var(--prime-muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--prime-green); margin-top: 6px; }
+
+    .card { background: var(--prime-card); border: 1px solid var(--prime-border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+
+    /* Controls & Buttons */
+    .ctrl-input, .ctrl-select { padding: 8px 12px; border: 1px solid var(--prime-border); border-radius: 7px; font-size: 13px; background: #fff; color: var(--prime-text); }
+    .ctrl-input:focus, .ctrl-select:focus { outline: none; border-color: var(--prime-green); }
+    .btn { padding: 8px 14px; border-radius: 7px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+    .btn-green { background: var(--prime-green); color: #fff; }
+    .btn-green:hover { background: var(--prime-green-dark); }
+    .btn-outline { background: #fff; border: 1px solid var(--prime-border); color: var(--prime-text); }
+    .btn-outline:hover { background: #F8FAFC; }
+    .btn-danger { background: var(--prime-danger); color: #fff; }
+    .btn-danger:hover { background: #B91C1C; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #F8FAFC; color: var(--prime-muted); font-weight: 700; text-align: right; padding: 11px 12px; border-bottom: 1px solid var(--prime-border); white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--prime-border); vertical-align: middle; }
+    tbody tr:hover { background: #F8FAFC; }
+    tbody tr.is-selected { background: var(--prime-green-light); }
+    .td-bold { font-weight: 700; }
+    .empty-row { text-align: center; color: var(--prime-muted); padding: 28px 12px; }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 700; }
+    .b-green { background: #DCFCE7; color: #166534; }
+    .b-amber { background: #FEF3C7; color: #92400E; }
+    .b-red { background: #FEE2E2; color: #991B1B; }
+
+    /* Split Detail Layout */
+    .split-grid { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+    .drawer-kv-list { display: flex; flex-direction: column; gap: 8px; }
+    .drawer-kv { display: flex; justify-content: space-between; font-size: 12.5px; padding-bottom: 6px; border-bottom: 1px dashed var(--prime-border); }
+    .drawer-kv span:first-child { color: var(--prime-muted); }
+    .drawer-kv span:last-child { font-weight: 700; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    .modal-head { padding: 14px 18px; background: var(--prime-green); color: #fff; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .modal-body { padding: 18px; max-height: 75vh; overflow-y: auto; }
+    .modal-foot { padding: 12px 18px; background: #F8FAFC; border-top: 1px solid var(--prime-border); display: flex; justify-content: flex-end; gap: 8px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field-grp { display: flex; flex-direction: column; gap: 5px; }
+    .field-lbl { font-size: 12px; font-weight: 700; color: var(--prime-muted); }
+
+    /* Toast */
+    .prime-toast { position: fixed; bottom: 20px; left: 20px; background: #0F172A; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transform: translateY(10px); transition: 0.2s; z-index: 200; }
+    .prime-toast.is-shown { opacity: 1; transform: translateY(0); }
+
+    /* Danger Zone Card */
+    .danger-zone { border: 1.5px solid #FCA5A5; background: #FEF2F2; border-radius: 10px; padding: 18px; margin-top: 20px; }
+    .danger-zone h3 { color: #991B1B; font-size: 15px; margin-bottom: 6px; }
+    .danger-zone p { color: #7F1D1D; font-size: 13px; margin-bottom: 12px; }
+
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; top: 0; bottom: 0; right: 0; transform: translateX(100%); }
+      .sidebar.is-open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; z-index: 40; }
+      .drawer-backdrop.is-open { display: block; }
+    }
+    @media (max-width: 600px) {
+      .form-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <div class="app-frame">
-    <!-- ======================================================================
-         1. ENVIRONMENT-AWARE ELECTRON TITLE BAR (ONLY VISIBLE IN ELECTRON)
-         ====================================================================== -->
-    <div class="electron-titlebar">
-      <div class="electron-title">
-        <span class="win-badge">ب</span>
-        <span>نظام الموارد البشرية – برايم</span>
-      </div>
-      <div class="electron-controls">
-        <button id="btn-close" type="button" title="إغلاق">×</button>
-        <button id="btn-max" type="button" title="تكبير / استعادة">□</button>
-        <button id="btn-min" type="button" title="تصغير">−</button>
-      </div>
+  <!-- Login Overlay -->
+  <div id="loginOverlay" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:9999;direction:rtl;">
+    <form id="loginForm" style="background:#1e293b;padding:32px;border-radius:12px;width:100%;max-width:380px;color:#f8fafc;box-shadow:0 20px 40px rgba(0,0,0,.4);">
+      <h2 style="margin:0 0 8px;font-size:20px;">نظام برايم لإدارة الموارد البشرية</h2>
+      <p style="margin:0 0 20px;color:#94a3b8;font-size:13px;">تسجيل الدخول للمتابعة</p>
+      <div id="loginError" style="display:none;background:#7f1d1d;color:#fecaca;padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;"></div>
+      <label style="display:block;margin-bottom:6px;font-size:13px;">اسم المستخدم</label>
+      <input id="loginUser" type="text" required autocomplete="username" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:14px;">
+      <label style="display:block;margin-bottom:6px;font-size:13px;">كلمة المرور</label>
+      <input id="loginPass" type="password" required autocomplete="current-password" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:20px;">
+      <button type="submit" style="width:100%;padding:11px;border:none;border-radius:8px;background:#16A34A;color:#fff;font-weight:700;cursor:pointer;">دخول</button>
+    </form>
+  </div>
+
+  <!-- Electron Title Bar -->
+  <div class="electron-bar">
+    <span>برايم ERP — نظام إدارة الموارد البشرية</span>
+    <div class="electron-controls">
+      <button id="btn-min" title="تصغير">—</button>
+      <button id="btn-max" title="تكبير">□</button>
+      <button id="btn-close" class="close" title="إغلاق">✕</button>
     </div>
+  </div>
 
-    <div class="app-shell">
-      <!-- ====================================================================
-           2. COMPACT STICKY MOBILE TOP BAR (<= 900px)
-           ==================================================================== -->
-      <header class="mobile-topbar">
-        <div class="mobile-brand">
-          <!-- Mini Prime Cart Emblem -->
-          <svg width="32" height="34" viewBox="0 0 160 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M52 24C60 8 88 6 116 18C144 30 152 56 142 76C132 94 106 100 84 96C68 93 58 84 52 72C46 61 36 62 30 76C25 88 22 104 20 112C18 117 10 116 6 111C2 106 4 90 12 72C21 52 38 43 52 48C63 52 67 66 76 74C86 82 110 81 119 68C127 56 118 40 96 32C78 26 60 28 50 35C48 31 49 27 52 24Z" fill="#FAF7EB"/>
-            <path d="M72 56H116L110 71C108 75 103 77 94 77C85 77 80 75 78 71L72 56Z" fill="#FDB813"/>
-            <circle cx="80" cy="108" r="8" fill="#FDB813"/>
-            <circle cx="106" cy="108" r="8" fill="#FDB813"/>
-          </svg>
-          <div>
-            <div class="mobile-brand-title">برايم</div>
-            <div class="mobile-brand-sub">نظام الموارد البشرية</div>
-          </div>
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="app-sidebar" class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">برايم | PRIME</div>
+          <div class="brand-sub">الموارد البشرية والرواتب</div>
         </div>
+        <nav class="nav-list">
+          <button class="nav-btn is-active" data-nav="view-dashboard">لوحة المتابعة</button>
+          <button class="nav-btn" data-nav="view-employees" data-module="hr_employees">الموظفون</button>
+          <button class="nav-btn" data-nav="view-contracts" data-module="hr_contracts">العقود والرواتب الأساسية</button>
+          <button class="nav-btn" data-nav="view-attendance" data-module="hr_attendance">الحضور والإضافي</button>
+          <button class="nav-btn" data-nav="view-leaves" data-module="hr_leaves">الإجازات</button>
+          <button class="nav-btn" data-nav="view-loans" data-module="hr_payroll">السلف والقروض</button>
+          <button class="nav-btn" data-nav="view-payroll" data-module="hr_payroll">مسير الرواتب و WPS</button>
+          <button class="nav-btn" data-nav="view-settings" data-module="core_settings">الإعدادات والصلاحيات</button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <button id="btn-sb-exit" class="btn btn-danger" style="width:100%;justify-content:center;">تسجيل الخروج</button>
+      </div>
+    </aside>
 
-        <div class="mobile-top-actions">
-          <button type="button" class="mobile-save-btn" id="btn-mobile-save">حفظ</button>
-          <button type="button" class="hamburger-btn" id="btn-open-drawer" aria-label="فتح القائمة" title="القائمة">☰</button>
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button id="btn-open-drawer" class="mobile-menu-btn">☰ القائمة</button>
+          <span style="font-weight:700;color:var(--prime-green);">نظام الموارد البشرية المتكامل</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="btn-refresh-all" class="btn btn-outline btn-sm">تحديث البيانات ↻</button>
+          <span id="currentUserName" class="user-pill">—</span>
         </div>
       </header>
 
-      <!-- Mobile Slide-Over Backdrop -->
-      <div class="drawer-backdrop" id="drawer-backdrop"></div>
+      <main class="content-wrap">
 
-<!-- Login Overlay -->
-<div id="loginOverlay" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:9999;direction:rtl;">
-  <form id="loginForm" style="background:#1e293b;padding:32px;border-radius:12px;width:100%;max-width:380px;color:#f8fafc;box-shadow:0 20px 40px rgba(0,0,0,.4);">
-    <h2 style="margin:0 0 8px;font-size:20px;">نظام برايم لإدارة الموارد البشرية</h2>
-    <p style="margin:0 0 20px;color:#94a3b8;font-size:13px;">تسجيل الدخول للمتابعة</p>
-    <div id="loginError" style="display:none;background:#7f1d1d;color:#fecaca;padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;"></div>
-    <label style="display:block;margin-bottom:6px;font-size:13px;">اسم المستخدم</label>
-    <input id="loginUser" type="text" required autocomplete="username" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:14px;box-sizing:border-box;">
-    <label style="display:block;margin-bottom:6px;font-size:13px;">كلمة المرور</label>
-    <input id="loginPass" type="password" required autocomplete="current-password" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:20px;box-sizing:border-box;">
-    <button type="submit" style="width:100%;padding:11px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">دخول</button>
-  </form>
-</div>
-      
-      <!-- ====================================================================
-           3. BRAND SIDEBAR (FIXED RIGHT ON DESKTOP / SLIDE-OVER ON MOBILE)
-           ==================================================================== -->
-      <aside class="sidebar" id="app-sidebar">
-        <div>
-          <div class="brand-box">
-            <button type="button" class="drawer-close-btn" id="btn-close-drawer" aria-label="إغلاق القائمة">×</button>
-            <!-- Prime Calligraphic Shopping Cart + 'برايم' Vector Logo -->
-            <svg width="74" height="80" viewBox="0 0 160 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار برايم">
-              <path d="M52 24C60 8 88 6 116 18C144 30 152 56 142 76C132 94 106 100 84 96C68 93 58 84 52 72C46 61 36 62 30 76C25 88 22 104 20 112C18 117 10 116 6 111C2 106 4 90 12 72C21 52 38 43 52 48C63 52 67 66 76 74C86 82 110 81 119 68C127 56 118 40 96 32C78 26 60 28 50 35C48 31 49 27 52 24Z" fill="#FAF7EB"/>
-              <path d="M72 56H116L110 71C108 75 103 77 94 77C85 77 80 75 78 71L72 56Z" fill="#FDB813"/>
-              <circle cx="80" cy="108" r="8" fill="#FDB813"/>
-              <circle cx="106" cy="108" r="8" fill="#FDB813"/>
-              <path d="M132 134V146C132 151 128 154 122 154H112C112 162 105 167 94 167H88V158H93C98 158 101 155 101 150V138H112V146H121V134H132Z" fill="#FAF7EB"/>
-              <rect x="74" y="126" width="10" height="28" rx="4" fill="#FAF7EB"/>
-              <path d="M66 136V146C66 151 62 154 56 154H38C36 159 31 162 24 162H16V169H6V154C6 146 11 141 19 141C25 141 30 144 33 148H55V136H66ZM20 148C17 148 15 150 15 152C15 154 17 156 20 156C23 156 25 154 25 152C25 150 23 148 20 148Z" fill="#FAF7EB"/>
-              <circle cx="124" cy="164" r="5.5" fill="#FDB813"/>
-              <circle cx="48" cy="164" r="5.5" fill="#FDB813"/>
-              <circle cx="61" cy="164" r="5.5" fill="#FDB813"/>
-            </svg>
-            <div class="brand-sub">نظام الموارد البشرية</div>
-          </div>
-
-          <nav class="nav-list" aria-label="القائمة الرئيسية">
-            <button type="button" class="nav-btn is-active" data-nav="view-dashboard">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="#FDB813" stroke="#083B20" stroke-width="1.6"/></svg>
-              <span>الرئيسية</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-employees">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" fill="#FDB813"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="#FDB813" opacity="0.85"/><path d="M14.5 19c.4-2.5 2.3-4.5 4.8-4.5 1.2 0 2.2.4 2.7 1.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <span>الموظفون</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-contracts">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="13" height="18" rx="1.5" fill="currentColor"/><line x1="7" y1="7" x2="14" y2="7" stroke="#0D542E" stroke-width="1.6"/><line x1="7" y1="11" x2="14" y2="11" stroke="#0D542E" stroke-width="1.6"/><path d="M14 18l6-6 2 2-6 6-3 1 1-3z" fill="#FDB813"/></svg>
-              <span>العقود</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-documents">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="currentColor"/><rect x="2" y="5" width="20" height="3.5" fill="#FDB813"/><circle cx="16.5" cy="13" r="2" fill="#0D542E"/><line x1="5" y1="12" x2="11" y2="12" stroke="#0D542E" stroke-width="1.6"/><line x1="5" y1="15" x2="10" y2="15" stroke="#0D542E" stroke-width="1.6"/></svg>
-              <span>الوثائق والإقامات</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-leaves">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" fill="currentColor"/><rect x="3" y="4" width="18" height="4.5" fill="#FDB813"/><circle cx="8" cy="13" r="1.3" fill="#0D542E"/><circle cx="12" cy="13" r="1.3" fill="#0D542E"/><circle cx="16" cy="13" r="1.3" fill="#0D542E"/><circle cx="8" cy="17" r="1.3" fill="#0D542E"/><circle cx="12" cy="17" r="1.3" fill="#0D542E"/></svg>
-              <span>الإجازات</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-attendance">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="#FDB813" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="#0D542E" stroke-width="2.2" stroke-linecap="round"/></svg>
-              <span>الحضور والانصراف</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-payroll">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" fill="currentColor"/><rect x="15" y="10.5" width="6" height="4" rx="1" fill="#FDB813"/></svg>
-              <span>الرواتب</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-reports">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor"/><rect x="6.5" y="12" width="2.5" height="6" fill="#0D542E"/><rect x="10.8" y="8" width="2.5" height="10" fill="#FDB813"/><rect x="15" y="10" width="2.5" height="8" fill="#0D542E"/></svg>
-              <span>التقارير</span>
-            </button>
-            <button type="button" class="nav-btn" data-nav="view-settings">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.5" stroke="#FDB813" stroke-width="2.2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-              <span>الإعدادات</span>
-            </button>
-          </nav>
-        </div>
-
-        <div class="sb-foot">
-          <div id="save-status" class="save-note">جميع البيانات محفوظة</div>
-          <button type="button" id="btn-sb-save" class="sb-btn btn-sb-save">حفظ</button>
-          <button type="button" id="btn-sb-exit" class="sb-btn btn-sb-exit">خروج</button>
-          <div class="sb-icons">
-            <button type="button" class="circle-ico" id="btn-support" style="background:#FAF7EB; border:2px solid #FDB813;" title="ملف المدير / الدعم">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="4" fill="#0D542E"/><path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5" fill="#083B20"/></svg>
-            </button>
-            <button type="button" class="circle-ico" id="btn-whatsapp" style="background:#25D366; color:#fff; border:2px solid #FAF7EB;" title="تواصل واتساب">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <!-- ====================================================================
-           4. MAIN WORKSPACE — ALL 9 INTERACTIVE VIEWS
-           ==================================================================== -->
-      <main class="main-area">
-
-        <!-- VIEW 1: الرئيسية (DASHBOARD) -->
+        <!-- 1. DASHBOARD -->
         <section id="view-dashboard" class="view-screen is-visible">
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row">
-                <span class="accent-bar"></span>
-                <h1 class="page-h1">لوحة التحكم</h1>
-              </div>
-              <div class="page-sub">نظام الموارد البشرية — برايم • 2026/12/11</div>
+            <div>
+              <h1 class="page-title">لوحة المتابعة العامة</h1>
+              <p class="page-desc">ملخص حي للموظفين والعقود والإجازات ومسيرات الرواتب من قاعدة البيانات</p>
             </div>
-            <div class="header-actions">
-              <button type="button" class="btn btn-green" id="btn-dash-add-emp">+ إضافة موظف</button>
-              <button type="button" class="btn btn-outline" data-toast="تم تحديث بيانات لوحة التحكم بنجاح">تحديث</button>
-            </div>
+            <button id="btn-dash-add-emp" class="btn btn-green" data-module="hr_employees" data-action="can_create">+ إضافة موظف جديد</button>
           </div>
-
           <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-top">
-                <span class="kpi-ico ico-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/></svg></span>
-                <span class="kpi-lbl">إجمالي الموظفين</span>
-              </div>
-              <div class="kpi-val" id="dash-kpi-total">40</div>
-              <div class="kpi-foot">جميع الموظفين المسجلين</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-top">
-                <span class="kpi-ico ico-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="8" r="3.5"/><path d="M3 19c0-3.3 3-6 7-6"/><path d="M15 16l2 2 4-4"/></svg></span>
-                <span class="kpi-lbl">على رأس العمل</span>
-              </div>
-              <div class="kpi-val c-green" id="dash-kpi-active">39</div>
-              <div class="kpi-foot">98% من إجمالي الموظفين</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-top">
-                <span class="kpi-ico ico-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 11h5v3h-5z"/></svg></span>
-                <span class="kpi-lbl">الرواتب الشهرية</span>
-              </div>
-              <div class="kpi-val">508,380</div>
-              <div class="kpi-foot">إجمالي رواتب العاملين (ر.س)</div>
-            </div>
-            <div class="kpi-card top-amber">
-              <div class="kpi-top">
-                <span class="kpi-ico ico-amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="13" height="18" rx="1.5"/><path d="M14 17l5-5 2 2-5 5H14v-2z"/></svg></span>
-                <span class="kpi-lbl">عقود تنتهي قريباً</span>
-              </div>
-              <div class="kpi-val c-amber">6</div>
-              <div class="kpi-foot">خلال 60 يوماً • 5 منتهية</div>
-            </div>
-            <div class="kpi-card top-red">
-              <div class="kpi-top">
-                <span class="kpi-ico ico-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
-                <span class="kpi-lbl">تنبيهات عاجلة</span>
-              </div>
-              <div class="kpi-val c-red">38</div>
-              <div class="kpi-foot">تحتاج إجراء فوري</div>
-            </div>
-          </div>
-
-          <div class="dash-bottom">
-            <div class="panel-box">
-              <div>
-                <div class="panel-head">
-                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">متابعة العقود</h2></div>
-                  <span class="panel-meta">5 منتهية • 6 تنتهي قريباً</span>
-                </div>
-                <div class="panel-list">
-                  <div class="panel-row"><div><div class="row-main">أحمد فهد العتيبي</div><div class="row-sub">انتهى منذ 37 يوم • 1003</div></div><span class="badge b-red">منتهي</span></div>
-                  <div class="panel-row"><div><div class="row-main">بلال أحمد إبراهيم</div><div class="row-sub">انتهى منذ 37 يوم • 1027</div></div><span class="badge b-red">منتهي</span></div>
-                  <div class="panel-row"><div><div class="row-main">فهد يوسف الدوسري</div><div class="row-sub">انتهى منذ 10 يوم • 1007</div></div><span class="badge b-red">منتهي</span></div>
-                  <div class="panel-row"><div><div class="row-main">علي صالح عبده</div><div class="row-sub">ينتهي بعد 3 يوم • 1010</div></div><span class="badge b-amber">ينتهي قريباً</span></div>
-                  <div class="panel-row"><div><div class="row-main">بلال أحمد علي</div><div class="row-sub">ينتهي بعد 3 يوم • 1014</div></div><span class="badge b-amber">ينتهي قريباً</span></div>
-                </div>
-              </div>
-              <button type="button" class="view-all-btn" data-nav="view-contracts">عرض الكل</button>
-            </div>
-
-            <div class="panel-box">
-              <div>
-                <div class="panel-head">
-                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">أحدث التنبيهات</h2></div>
-                  <span class="panel-meta">80 تنبيه</span>
-                </div>
-                <div class="panel-list">
-                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">تأمين طبي منتهي</div><div class="row-sub">1003 - أحمد فهد العتيبي • انتهى 2026/10/27</div></div></div>
-                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">إقامة منتهية</div><div class="row-sub">1010 - علي صالح عبده • انتهت 2026/10/27</div></div></div>
-                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">جواز سفر منتهي</div><div class="row-sub">1010 - علي صالح عبده • انتهى 2026/10/27</div></div></div>
-                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">تأمين طبي منتهي</div><div class="row-sub">1022 - سارة محمد القحطاني • انتهى 2026/10/27</div></div></div>
-                  <div class="panel-row" style="justify-content:flex-start; gap:10px;"><span class="alert-sq"></span><div><div class="row-main">هوية وطنية منتهية</div><div class="row-sub">1023 - خالد عبدالله الشمري • انتهت 2026/10/27</div></div></div>
-                </div>
-              </div>
-              <button type="button" class="view-all-btn" data-nav="view-documents">عرض الكل</button>
-            </div>
-
-            <div class="panel-box">
-              <div>
-                <div class="panel-head">
-                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">الموظفون حسب القسم</h2></div>
-                  <span class="panel-meta">9 أقسام</span>
-                </div>
-                <div class="panel-list">
-                  <div class="dept-item"><div class="dept-top"><span>المالية</span><span>8</span></div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></div>
-                  <div class="dept-item"><div class="dept-top"><span>العمليات</span><span>6</span></div><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div></div>
-                  <div class="dept-item"><div class="dept-top"><span>خدمة العملاء</span><span>6</span></div><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div></div>
-                  <div class="dept-item"><div class="dept-top"><span>تقنية المعلومات</span><span>5</span></div><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div></div>
-                  <div class="dept-item"><div class="dept-top"><span>الشؤون الإدارية</span><span>4</span></div><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div></div>
-                </div>
-              </div>
-              <button type="button" class="view-all-btn" data-nav="view-employees">عرض الكل</button>
-            </div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي الموظفين</div><div id="dash-kpi-total" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">على رأس العمل</div><div id="dash-kpi-active" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">طلبات إجازة معلقة</div><div id="dash-kpi-leaves" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي صافي آخر مسير (ر.س)</div><div id="dash-kpi-payroll" class="kpi-val">0</div></div>
           </div>
         </section>
 
-        <!-- VIEW 2: الموظفون (EMPLOYEES) -->
+        <!-- 2. EMPLOYEES -->
         <section id="view-employees" class="view-screen" data-filter-scope>
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الموظفون</h1></div>
-              <div class="page-sub">إدارة ملفات الموظفين السعوديين والمقيمين والبحث والتصفية</div>
+            <div>
+              <h1 class="page-title">سجل الموظفين</h1>
+              <p class="page-desc">إدارة بيانات الموظفين، الهوية/الإقامة، تاريخ المباشرة، والآيبان البنكي</p>
             </div>
-            <div class="header-actions">
-              <button type="button" class="btn btn-green" id="btn-emp-add">+ إضافة موظف جديد</button>
-              <button type="button" class="btn btn-outline" data-toast="تم تحديث قائمة الموظفين">تحديث</button>
-            </div>
+            <button id="btn-emp-add" class="btn btn-green" data-module="hr_employees" data-action="can_create">+ إضافة موظف</button>
           </div>
-
-          <div class="filter-bar">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" class="ctrl-input js-search" placeholder="ابحث بالاسم أو الرقم الوظيفي أو المسمى..." />
-            </div>
-            <select class="ctrl-select js-filter">
-              <option value="">كل الأقسام</option>
-              <option>المالية</option>
-              <option>العمليات</option>
-              <option>خدمة العملاء</option>
-              <option>تقنية المعلومات</option>
-              <option>الشؤون الإدارية</option>
-            </select>
-            <select class="ctrl-select js-filter">
-              <option value="">كل الحالات</option>
-              <option>على رأس العمل</option>
-              <option>إجازة سنوية</option>
-              <option>منتهي العقد</option>
-            </select>
-            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
-          </div>
-
-          <div class="workspace-split">
-            <div class="table-col">
-              <div class="table-card">
-                <div class="table-scroll">
-                  <table class="prime-tbl" id="tbl-employees">
-                    <thead>
-                      <tr>
-                        <th>الرقم</th>
-                        <th>اسم الموظف</th>
-                        <th>الجنسية</th>
-                        <th>القسم</th>
-                        <th>المسمى الوظيفي</th>
-                        <th>الفرع</th>
-                        <th>الحالة</th>
-                        <th>إجمالي الراتب</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tbody-employees">
-                      <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>سعودي</td><td>العمليات</td><td>مشرف عمليات</td><td>جدة</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">15,940</td></tr>
-                      <tr><td class="td-bold">1027</td><td class="td-bold">بلال أحمد إبراهيم</td><td>مقيم</td><td>المالية</td><td>محاسب أول</td><td>الرياض</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">14,200</td></tr>
-                      <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>سعودي</td><td>خدمة العملاء</td><td>أخصائي علاقات عملاء</td><td>الدمام</td><td><span class="badge b-red">منتهي العقد</span></td><td class="td-bold">9,800</td></tr>
-                      <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>مقيم</td><td>المالية</td><td>مدير حسابات</td><td>جدة</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">21,560</td></tr>
-                      <tr><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>مقيم</td><td>تقنية المعلومات</td><td>مهندس شبكات</td><td>جدة</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">13,400</td></tr>
-                      <tr><td class="td-bold">1022</td><td class="td-bold">سارة محمد القحطاني</td><td>سعودي</td><td>الشؤون الإدارية</td><td>أخصائية موارد بشرية</td><td>الرياض</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">12,500</td></tr>
-                      <tr><td class="td-bold">1023</td><td class="td-bold">خالد عبدالله الشمري</td><td>سعودي</td><td>تقنية المعلومات</td><td>مطور أنظمة</td><td>الرياض</td><td><span class="badge b-amber">إجازة سنوية</span></td><td class="td-bold">16,800</td></tr>
-                      <tr><td class="td-bold">1031</td><td class="td-bold">نورة سعد الحربي</td><td>سعودي</td><td>خدمة العملاء</td><td>قائدة فريق</td><td>جدة</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">11,900</td></tr>
-                    </tbody>
-                  </table>
-                </div>
+          <div class="split-grid">
+            <div class="card">
+              <div class="toolbar">
+                <input type="text" class="ctrl-input js-search" placeholder="بحث بالاسم، الرقم الوظيفي، أو الهوية..." style="min-width:240px;" />
+                <select class="ctrl-select js-filter">
+                  <option value="">كل الجنسيات</option>
+                  <option value="سعودي">سعودي</option>
+                  <option value="مقيم">مقيم</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm js-clear-filters">مسح الفلاتر</button>
               </div>
-              <div class="table-foot-note js-count-note">انقر على أي صف لعرض بطاقة الملف الوظيفي التفصيلية</div>
-            </div>
-
-            <aside class="detail-drawer">
-              <div>
-                <div class="drawer-head">ملف الموظف التفصيلي</div>
-                <div id="emp-detail-body">
-                  <div class="drawer-empty">اختر موظفاً من الجدول لعرض بياناته الوظيفية والراتب</div>
-                </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الرقم الوظيفي</th>
+                      <th>الاسم الكامل</th>
+                      <th>رقم الهوية / الإقامة</th>
+                      <th>الجنسية</th>
+                      <th>تاريخ المباشرة</th>
+                      <th>المسمى الوظيفي</th>
+                      <th>إجمالي الراتب</th>
+                      <th>الحالة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-employees">
+                    <tr><td colspan="8" class="empty-row">لا يوجد موظفون مسجلون حالياً</td></tr>
+                  </tbody>
+                </table>
               </div>
-              <button type="button" class="btn btn-amber" style="width:100%;" data-nav="view-contracts">عرض سجل العقود</button>
-            </aside>
+            </div>
+            <div class="card">
+              <h3 style="font-size:15px;margin-bottom:8px;color:var(--prime-green);">بطاقة تفاصيل الموظف</h3>
+              <div id="emp-detail-body"><p style="font-size:12.5px;color:var(--prime-muted);">اضغط على أي موظف في الجدول لعرض كامل بياناته وعقده.</p></div>
+            </div>
           </div>
         </section>
 
-        <!-- VIEW 3: العقود (CONTRACTS) -->
+        <!-- 3. CONTRACTS -->
         <section id="view-contracts" class="view-screen" data-filter-scope>
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">العقود</h1></div>
-              <div class="page-sub">متابعة العقود محددة وغير محددة المدة وتجديدها بنقرة واحدة</div>
-            </div>
-            <div class="header-actions">
-              <button type="button" class="btn btn-outline" data-toast="تم تحديث حالة العقود">تحديث</button>
+            <div>
+              <h1 class="page-title">العقود والبدلات</h1>
+              <p class="page-desc">تفاصيل الرواتب الأساسية، السكن، النقل، وأجر الاشتراك في التأمينات (GOSI)</p>
             </div>
           </div>
-
-          <div class="filter-bar">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" class="ctrl-input js-search" placeholder="ابحث باسم الموظف أو رقم العقد..." />
-            </div>
-            <select class="ctrl-select js-filter">
-              <option value="">كل حالات العقد</option>
-              <option>ساري</option>
-              <option>ينتهي قريباً</option>
-              <option>منتهي</option>
-            </select>
-            <select class="ctrl-select js-filter">
-              <option value="">كل أنواع العقود</option>
-              <option>محدد المدة</option>
-              <option>غير محدد</option>
-            </select>
-            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
-          </div>
-
-          <div class="table-card">
-            <div class="table-scroll">
-              <table class="prime-tbl">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
                 <thead>
                   <tr>
-                    <th>رقم الموظف</th>
-                    <th>اسم الموظف</th>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف</th>
                     <th>نوع العقد</th>
-                    <th>تاريخ البداية</th>
-                    <th>تاريخ النهاية</th>
-                    <th>الحالة</th>
-                    <th>إجراء التجديد</th>
+                    <th>بداية العقد</th>
+                    <th>الأساسي</th>
+                    <th>بدل السكن</th>
+                    <th>بدل النقل</th>
+                    <th>أجر GOSI</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-contracts">
-                  <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>محدد المدة</td><td>2025/11/04</td><td class="js-end-date">2026/11/04</td><td><span class="badge b-red js-status">منتهي</span></td><td><button type="button" class="btn btn-green btn-sm js-renew-contract">تجديد العقد</button></td></tr>
-                  <tr><td class="td-bold">1027</td><td class="td-bold">بلال أحمد إبراهيم</td><td>محدد المدة</td><td>2025/11/04</td><td class="js-end-date">2026/11/04</td><td><span class="badge b-red js-status">منتهي</span></td><td><button type="button" class="btn btn-green btn-sm js-renew-contract">تجديد العقد</button></td></tr>
-                  <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>محدد المدة</td><td>2025/12/01</td><td class="js-end-date">2026/12/01</td><td><span class="badge b-red js-status">منتهي</span></td><td><button type="button" class="btn btn-green btn-sm js-renew-contract">تجديد العقد</button></td></tr>
-                  <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>محدد المدة</td><td>2025/12/14</td><td class="js-end-date">2026/12/14</td><td><span class="badge b-amber js-status">ينتهي قريباً</span></td><td><button type="button" class="btn btn-amber btn-sm js-renew-contract">تجديد العقد</button></td></tr>
-                  <tr><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>محدد المدة</td><td>2025/12/14</td><td class="js-end-date">2026/12/14</td><td><span class="badge b-amber js-status">ينتهي قريباً</span></td><td><button type="button" class="btn btn-amber btn-sm js-renew-contract">تجديد العقد</button></td></tr>
-                  <tr><td class="td-bold">1022</td><td class="td-bold">سارة محمد القحطاني</td><td>غير محدد</td><td>2023/04/10</td><td class="js-end-date">—</td><td><span class="badge b-green js-status">ساري</span></td><td><button type="button" class="btn btn-outline btn-sm js-renew-contract">تحديث الملحق</button></td></tr>
-                  <tr><td class="td-bold">1023</td><td class="td-bold">خالد عبدالله الشمري</td><td>غير محدد</td><td>2022/09/01</td><td class="js-end-date">—</td><td><span class="badge b-green js-status">ساري</span></td><td><button type="button" class="btn btn-outline btn-sm js-renew-contract">تحديث الملحق</button></td></tr>
+                  <tr><td colspan="8" class="empty-row">لا توجد عقود نشطة</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 4: الوثائق والإقامات (DOCUMENTS & IQAMA) -->
-        <section id="view-documents" class="view-screen" data-filter-scope>
+        <!-- 4. ATTENDANCE -->
+        <section id="view-attendance" class="view-screen">
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الوثائق والإقامات</h1></div>
-              <div class="page-sub">متابعة الهويات الوطنية والإقامات والجوازات والتأمين الطبي</div>
+            <div>
+              <h1 class="page-title">الحضور والعمل الإضافي</h1>
+              <p class="page-desc">تسجيل ساعات العمل الإضافي (1.5x) والغياب لاحتسابها تلقائياً في مسير الرواتب</p>
             </div>
-            <div class="header-actions">
-              <button type="button" class="btn btn-outline" data-toast="تم فحص تواريخ صلاحية جميع الوثائق">تحديث التنبيهات</button>
-            </div>
+            <button id="btn-add-attendance" class="btn btn-green" data-module="hr_attendance" data-action="can_create">+ تسجيل حركة حضور / إضافي</button>
           </div>
-
-          <div class="filter-bar">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" class="ctrl-input js-search" placeholder="ابحث باسم الموظف أو رقم الوثيقة..." />
-            </div>
-            <select class="ctrl-select js-filter">
-              <option value="">كل الوثائق</option>
-              <option>هوية وطنية</option>
-              <option>إقامة</option>
-              <option>جواز سفر</option>
-              <option>تأمين طبي</option>
-            </select>
-            <select class="ctrl-select js-filter">
-              <option value="">كل الحالات</option>
-              <option>سارية</option>
-              <option>تنتهي قريباً</option>
-              <option>منتهية</option>
-            </select>
-            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
-          </div>
-
-          <div class="table-card">
-            <div class="table-scroll">
-              <table class="prime-tbl">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
                 <thead>
                   <tr>
-                    <th>رقم الموظف</th>
-                    <th>اسم الموظف</th>
-                    <th>نوع الوثيقة</th>
-                    <th>رقم الوثيقة</th>
-                    <th>تاريخ الانتهاء</th>
-                    <th>العد التنازلي</th>
+                    <th>التاريخ</th>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف</th>
                     <th>الحالة</th>
-                    <th>الإجراء</th>
+                    <th>ساعات الإضافي</th>
+                    <th>ملاحظات</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>تأمين طبي</td><td>874843235</td><td class="js-doc-exp">2026/10/27</td><td class="td-bold js-doc-days" style="color:var(--prime-danger);">-45 يوم</td><td><span class="badge b-red js-status">منتهية</span></td><td><button type="button" class="btn btn-green btn-sm js-renew-doc">تجديد الوثيقة</button></td></tr>
-                  <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>إقامة</td><td>245891034</td><td class="js-doc-exp">2026/10/27</td><td class="td-bold js-doc-days" style="color:var(--prime-danger);">-45 يوم</td><td><span class="badge b-red js-status">منتهية</span></td><td><button type="button" class="btn btn-green btn-sm js-renew-doc">تجديد الوثيقة</button></td></tr>
-                  <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>جواز سفر</td><td>P9084112</td><td class="js-doc-exp">2026/10/27</td><td class="td-bold js-doc-days" style="color:var(--prime-danger);">-45 يوم</td><td><span class="badge b-red js-status">منتهية</span></td><td><button type="button" class="btn btn-green btn-sm js-renew-doc">تجديد الوثيقة</button></td></tr>
-                  <tr><td class="td-bold">1022</td><td class="td-bold">سارة محمد القحطاني</td><td>تأمين طبي</td><td>551908412</td><td class="js-doc-exp">2026/12/25</td><td class="td-bold js-doc-days" style="color:var(--prime-warning);">14 يوم</td><td><span class="badge b-amber js-status">تنتهي قريباً</span></td><td><button type="button" class="btn btn-amber btn-sm js-renew-doc">تجديد الوثيقة</button></td></tr>
-                  <tr><td class="td-bold">1023</td><td class="td-bold">خالد عبدالله الشمري</td><td>هوية وطنية</td><td>1089432190</td><td class="js-doc-exp">2028/05/12</td><td class="td-bold js-doc-days" style="color:var(--prime-success);">518 يوم</td><td><span class="badge b-green js-status">سارية</span></td><td><button type="button" class="btn btn-outline btn-sm js-renew-doc">تحديث</button></td></tr>
+                <tbody id="tbody-attendance">
+                  <tr><td colspan="6" class="empty-row">لا توجد سجلات حضور مسجلة</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 5: الإجازات (LEAVES) -->
+        <!-- 5. LEAVES -->
         <section id="view-leaves" class="view-screen">
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الإجازات</h1></div>
-              <div class="page-sub">إدارة طلبات الإجازات واعتمادها أو رفضها ومتابعة الأرصدة</div>
+            <div>
+              <h1 class="page-title">إدارة الإجازات</h1>
+              <p class="page-desc">تقديم واعتماد الإجازات السنوية والمرضية والإجازات بدون راتب</p>
             </div>
-            <div class="header-actions">
-              <button type="button" class="btn btn-green" id="btn-add-leave">+ طلب إجازة</button>
-            </div>
+            <button id="btn-add-leave" class="btn btn-green" data-module="hr_leaves" data-action="can_create">+ طلب إجازة جديد</button>
           </div>
-
-          <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
-            <div class="kpi-card"><div class="kpi-lbl">متوسط الرصيد السنوي</div><div class="kpi-val c-green">21.5 يوم</div><div class="kpi-foot" style="text-align:center;">حسب نظام العمل السعودي</div></div>
-            <div class="kpi-card top-amber"><div class="kpi-lbl">طلبات قيد المراجعة</div><div class="kpi-val c-amber" id="kpi-pending-leaves">3</div><div class="kpi-foot" style="text-align:center;">بانتظار اعتماد الإدارة</div></div>
-            <div class="kpi-card"><div class="kpi-lbl">إجازات معتمدة (الشهر)</div><div class="kpi-val c-green" id="kpi-approved-leaves">14</div><div class="kpi-foot" style="text-align:center;">سنوية واضطرارية</div></div>
-            <div class="kpi-card top-red"><div class="kpi-lbl">طلبات مرفوضة</div><div class="kpi-val c-red" id="kpi-rejected-leaves">2</div><div class="kpi-foot" style="text-align:center;">لتعارض جدول العمل</div></div>
-          </div>
-
-          <div class="table-card">
-            <div class="table-scroll">
-              <table class="prime-tbl">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
                 <thead>
                   <tr>
-                    <th>رقم الموظف</th>
-                    <th>اسم الموظف</th>
-                    <th>نوع الإجازة</th>
-                    <th>من تاريخ</th>
-                    <th>إلى تاريخ</th>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف</th>
+                    <th>النوع</th>
+                    <th>من</th>
+                    <th>إلى</th>
                     <th>المدة</th>
-                    <th>الرصيد المتبقي</th>
                     <th>الحالة</th>
                     <th>الإجراء</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-leaves">
-                  <tr>
-                    <td class="td-bold">1023</td>
-                    <td class="td-bold">خالد عبدالله الشمري</td>
-                    <td>سنوية</td>
-                    <td>2026/12/15</td>
-                    <td>2026/12/24</td>
-                    <td class="td-bold">10 أيام</td>
-                    <td>18 يوم</td>
-                    <td><span class="badge b-amber js-leave-status">قيد المراجعة</span></td>
-                    <td>
-                      <div style="display:inline-flex; gap:6px;">
-                        <button type="button" class="btn btn-green btn-sm js-leave-approve">موافقة</button>
-                        <button type="button" class="btn btn-danger btn-sm js-leave-reject">رفض</button>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="td-bold">1022</td>
-                    <td class="td-bold">سارة محمد القحطاني</td>
-                    <td>اضطرارية</td>
-                    <td>2026/12/13</td>
-                    <td>2026/12/14</td>
-                    <td class="td-bold">2 يوم</td>
-                    <td>24 يوم</td>
-                    <td><span class="badge b-amber js-leave-status">قيد المراجعة</span></td>
-                    <td>
-                      <div style="display:inline-flex; gap:6px;">
-                        <button type="button" class="btn btn-green btn-sm js-leave-approve">موافقة</button>
-                        <button type="button" class="btn btn-danger btn-sm js-leave-reject">رفض</button>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="td-bold">1014</td>
-                    <td class="td-bold">بلال أحمد علي</td>
-                    <td>مرضية</td>
-                    <td>2026/12/12</td>
-                    <td>2026/12/13</td>
-                    <td class="td-bold">2 يوم</td>
-                    <td>15 يوم</td>
-                    <td><span class="badge b-amber js-leave-status">قيد المراجعة</span></td>
-                    <td>
-                      <div style="display:inline-flex; gap:6px;">
-                        <button type="button" class="btn btn-green btn-sm js-leave-approve">موافقة</button>
-                        <button type="button" class="btn btn-danger btn-sm js-leave-reject">رفض</button>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="td-bold">1003</td>
-                    <td class="td-bold">أحمد فهد العتيبي</td>
-                    <td>سنوية</td>
-                    <td>2026/11/10</td>
-                    <td>2026/11/14</td>
-                    <td class="td-bold">5 أيام</td>
-                    <td>12 يوم</td>
-                    <td><span class="badge b-green js-leave-status">موافق عليها</span></td>
-                    <td><span class="field-hint">مكتمل</span></td>
-                  </tr>
+                  <tr><td colspan="8" class="empty-row">لا توجد طلبات إجازة</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 6: الحضور والانصراف (ATTENDANCE) -->
-        <section id="view-attendance" class="view-screen" data-filter-scope>
+        <!-- 6. LOANS -->
+        <section id="view-loans" class="view-screen">
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الحضور والانصراف</h1></div>
-              <div class="page-sub">سجل البصمة اليومي واحتساب دقائق التأخير والساعات الإضافية</div>
+            <div>
+              <h1 class="page-title">السلف والقروض</h1>
+              <p class="page-desc">جدولة الأقساط الشهرية وخصمها تلقائياً من مسير الرواتب</p>
             </div>
-            <div class="header-actions">
-              <input type="date" class="ctrl-input" value="2026-12-11" />
-              <button type="button" class="btn btn-green" data-toast="تمت مزامنة سجلات جهاز البصمة بنجاح">مزامنة البصمة</button>
-            </div>
+            <button id="btn-add-loan" class="btn btn-green" data-module="hr_payroll" data-action="can_create">+ إضافة سلفة جديدة</button>
           </div>
-
-          <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
-            <div class="kpi-card"><div class="kpi-lbl">حاضرون اليوم</div><div class="kpi-val c-green">35</div><div class="kpi-foot" style="text-align:center;">نسبة الالتزام 90%</div></div>
-            <div class="kpi-card top-amber"><div class="kpi-lbl">تأخير صباحي</div><div class="kpi-val c-amber">3</div><div class="kpi-foot" style="text-align:center;">تجاوزوا فترة السماح</div></div>
-            <div class="kpi-card top-red"><div class="kpi-lbl">غياب بدون عذر</div><div class="kpi-val c-red">1</div><div class="kpi-foot" style="text-align:center;">تم إشعار المشرف</div></div>
-            <div class="kpi-card"><div class="kpi-lbl">في إجازة معتمدة</div><div class="kpi-val">1</div><div class="kpi-foot" style="text-align:center;">خالد عبدالله الشمري</div></div>
-          </div>
-
-          <div class="filter-bar">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" class="ctrl-input js-search" placeholder="ابحث باسم الموظف أو الرقم..." />
-            </div>
-            <select class="ctrl-select js-filter">
-              <option value="">كل الحالات</option>
-              <option>حاضر</option>
-              <option>متأخر</option>
-              <option>غائب</option>
-            </select>
-            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
-          </div>
-
-          <div class="table-card">
-            <div class="table-scroll">
-              <table class="prime-tbl">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
                 <thead>
                   <tr>
-                    <th>الرقم</th>
-                    <th>اسم الموظف</th>
-                    <th>القسم</th>
-                    <th>وقت الحضور</th>
-                    <th>وقت الانصراف</th>
-                    <th>التأخير</th>
-                    <th>ساعات العمل</th>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف</th>
+                    <th>إجمالي السلفة</th>
+                    <th>القسط الشهري</th>
+                    <th>المتبقي</th>
+                    <th>بداية الاستقطاع</th>
                     <th>الحالة</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>العمليات</td><td>07:54</td><td>16:05</td><td>0 د</td><td>8:11</td><td><span class="badge b-green">حاضر</span></td></tr>
-                  <tr><td class="td-bold">1027</td><td class="td-bold">بلال أحمد إبراهيم</td><td>المالية</td><td>08:28</td><td>16:30</td><td class="td-bold" style="color:var(--prime-warning);">18 د</td><td>8:02</td><td><span class="badge b-amber">متأخر</span></td></tr>
-                  <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>المالية</td><td>07:58</td><td>16:15</td><td>0 د</td><td>8:17</td><td><span class="badge b-green">حاضر</span></td></tr>
-                  <tr><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>تقنية المعلومات</td><td>08:02</td><td>16:40</td><td>0 د</td><td>8:38</td><td><span class="badge b-green">حاضر</span></td></tr>
-                  <tr><td class="td-bold">1022</td><td class="td-bold">سارة محمد القحطاني</td><td>الشؤون الإدارية</td><td>07:50</td><td>16:00</td><td>0 د</td><td>8:10</td><td><span class="badge b-green">حاضر</span></td></tr>
-                  <tr><td class="td-bold">1031</td><td class="td-bold">نورة سعد الحربي</td><td>خدمة العملاء</td><td>08:35</td><td>16:35</td><td class="td-bold" style="color:var(--prime-warning);">25 د</td><td>8:00</td><td><span class="badge b-amber">متأخر</span></td></tr>
-                  <tr><td class="td-bold">1007</td><td class="td-bold">فهد يوسف الدوسري</td><td>خدمة العملاء</td><td>—</td><td>—</td><td>—</td><td>0:00</td><td><span class="badge b-red">غائب</span></td></tr>
+                <tbody id="tbody-loans">
+                  <tr><td colspan="7" class="empty-row">لا توجد سلف مسجلة</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 7: الرواتب (PAYROLL) -->
-        <section id="view-payroll" class="view-screen" data-filter-scope>
+        <!-- 7. PAYROLL & WPS -->
+        <section id="view-payroll" class="view-screen">
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الرواتب</h1></div>
-              <div class="page-sub">مسير رواتب شهر ديسمبر 2026 • الإجمالي الشهري: 508,380 ر.س</div>
+            <div>
+              <h1 class="page-title">مسير الرواتب وحماية الأجور (WPS)</h1>
+              <p class="page-desc">احتساب الرواتب، التأمينات الاجتماعية، الإضافي، والسلف وتصدير ملف البنك</p>
             </div>
-            <div class="header-actions">
-              <button type="button" class="btn btn-amber" id="btn-approve-payroll">اعتماد مسير الرواتب</button>
-              <button type="button" class="btn btn-outline" data-toast="تم تصدير ملف حماية الأجور (WPS) بنجاح">تصدير WPS</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="payroll-month-input" type="month" class="ctrl-input" value="2026-12" />
+              <button id="btn-gen-payroll" class="btn btn-green" data-module="hr_payroll" data-action="can_create">احتساب مسير الشهر</button>
+              <button id="btn-approve-payroll" class="btn btn-outline" data-module="hr_payroll" data-action="can_approve">اعتماد المسير</button>
+              <button id="btn-export-wps" class="btn btn-outline" data-module="hr_payroll" data-action="can_export">تصدير ملف WPS CSV</button>
             </div>
           </div>
-
-          <div class="filter-bar">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input type="text" class="ctrl-input js-search" placeholder="ابحث باسم الموظف أو الرقم..." />
-            </div>
-            <select class="ctrl-select js-filter">
-              <option value="">كل الأقسام</option>
-              <option>المالية</option>
-              <option>العمليات</option>
-              <option>خدمة العملاء</option>
-              <option>تقنية المعلومات</option>
-              <option>الشؤون الإدارية</option>
-            </select>
-            <button type="button" class="btn btn-outline js-clear-filters">مسح الفلاتر</button>
-          </div>
-
-          <div class="table-card">
-            <div class="table-scroll">
-              <table class="prime-tbl">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
                 <thead>
                   <tr>
-                    <th>الرقم</th>
-                    <th>اسم الموظف</th>
-                    <th>القسم</th>
+                    <th>الرقم الوظيفي</th>
+                    <th>الموظف</th>
                     <th>الأساسي</th>
-                    <th>بدل السكن</th>
-                    <th>بدل النقل</th>
-                    <th>خصم التأمينات</th>
-                    <th>صافي الراتب (ر.س)</th>
-                    <th>حالة الصرف</th>
+                    <th>البدلات</th>
+                    <th>الإضافي</th>
+                    <th>حسم GOSI</th>
+                    <th>خصومات/سلف</th>
+                    <th>صافي الراتب</th>
+                    <th>الحالة</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-payroll">
-                  <tr><td class="td-bold">1003</td><td class="td-bold">أحمد فهد العتيبي</td><td>العمليات</td><td>12,000</td><td>3,000</td><td>1,200</td><td>260</td><td class="td-bold">15,940</td><td><span class="badge b-amber js-pay-status">جاهز للصرف</span></td></tr>
-                  <tr><td class="td-bold">1027</td><td class="td-bold">بلال أحمد إبراهيم</td><td>المالية</td><td>10,500</td><td>2,625</td><td>1,075</td><td>0</td><td class="td-bold">14,200</td><td><span class="badge b-amber js-pay-status">جاهز للصرف</span></td></tr>
-                  <tr><td class="td-bold">1010</td><td class="td-bold">علي صالح عبده</td><td>المالية</td><td>16,000</td><td>4,000</td><td>1,560</td><td>0</td><td class="td-bold">21,560</td><td><span class="badge b-amber js-pay-status">جاهز للصرف</span></td></tr>
-                  <tr><td class="td-bold">1014</td><td class="td-bold">بلال أحمد علي</td><td>تقنية المعلومات</td><td>9,800</td><td>2,450</td><td>1,150</td><td>0</td><td class="td-bold">13,400</td><td><span class="badge b-amber js-pay-status">جاهز للصرف</span></td></tr>
-                  <tr><td class="td-bold">1022</td><td class="td-bold">سارة محمد القحطاني</td><td>الشؤون الإدارية</td><td>9,500</td><td>2,375</td><td>950</td><td>325</td><td class="td-bold">12,500</td><td><span class="badge b-amber js-pay-status">جاهز للصرف</span></td></tr>
-                  <tr><td class="td-bold">1023</td><td class="td-bold">خالد عبدالله الشمري</td><td>تقنية المعلومات</td><td>12,800</td><td>3,200</td><td>1,280</td><td>480</td><td class="td-bold">16,800</td><td><span class="badge b-amber js-pay-status">جاهز للصرف</span></td></tr>
-                  <tr><td class="td-bold">1031</td><td class="td-bold">نورة سعد الحربي</td><td>خدمة العملاء</td><td>9,000</td><td>2,250</td><td>900</td><td>250</td><td class="td-bold">11,900</td><td><span class="badge b-amber js-pay-status">جاهز للصرف</span></td></tr>
+                  <tr><td colspan="9" class="empty-row">اختر الشهر واضغط "احتساب مسير الشهر"</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 8: التقارير (REPORTS) -->
-        <section id="view-reports" class="view-screen">
-          <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">التقارير</h1></div>
-              <div class="page-sub">تقارير الإدارة العليا والامتثال ونطاقات والمسيرات المالية</div>
-            </div>
-          </div>
-
-          <div class="cards-grid-2">
-            <div class="panel-box">
-              <div>
-                <div class="panel-head">
-                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">تقرير الرواتب الشهري</h2></div>
-                  <span class="badge b-green">محدّث</span>
-                </div>
-                <p class="row-sub" style="margin:8px 0;">ملخص تفصيلي للرواتب الأساسية والبدلات واستقطاعات التأمينات الاجتماعية لـ 39 موظفاً بإجمالي 508,380 ر.س.</p>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-green" style="flex:1;" data-toast="تم تصدير تقرير الرواتب بصيغة Excel">تصدير Excel</button>
-                <button type="button" class="btn btn-outline" style="flex:1;" data-toast="تم تجهيز تقرير الرواتب بصيغة PDF">تصدير PDF</button>
-              </div>
-            </div>
-
-            <div class="panel-box">
-              <div>
-                <div class="panel-head">
-                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">تقرير السعودة ونطاقات</h2></div>
-                  <span class="badge b-green">نطاق بلاتيني</span>
-                </div>
-                <p class="row-sub" style="margin:8px 0;">نسبة التوطين الحالية في شركة برايم: 68% (27 موظف سعودي من أصل 40) متوافقة مع متطلبات وزارة الموارد البشرية.</p>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-green" style="flex:1;" data-toast="تم تصدير تقرير السعودة ونطاقات">تصدير Excel</button>
-                <button type="button" class="btn btn-outline" style="flex:1;" data-toast="تم فتح معاينة تقرير نطاقات">معاينة</button>
-              </div>
-            </div>
-
-            <div class="panel-box">
-              <div>
-                <div class="panel-head">
-                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">تقرير انتهاء الوثائق والعقود</h2></div>
-                  <span class="badge b-red">38 تنبيه</span>
-                </div>
-                <p class="row-sub" style="margin:8px 0;">حصر شامل للهويات الوطنية والإقامات والتأمين الطبي والعقود المنتهية أو التي تنتهي خلال الـ 60 يوماً القادمة.</p>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-green" style="flex:1;" data-toast="تم تصدير كشف الوثائق المنتهية">تصدير Excel</button>
-                <button type="button" class="btn btn-outline" style="flex:1;" data-nav="view-documents">عرض الوثائق</button>
-              </div>
-            </div>
-
-            <div class="panel-box">
-              <div>
-                <div class="panel-head">
-                  <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">تقرير الحضور والانضراف</h2></div>
-                  <span class="badge b-amber">شهري</span>
-                </div>
-                <p class="row-sub" style="margin:8px 0;">إحصائيات الانضباط اليومي ودقائق التأخير والغياب والساعات الإضافية لكل قسم وفرع.</p>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-green" style="flex:1;" data-toast="تم تصدير سجل الحضور الشهري">تصدير Excel</button>
-                <button type="button" class="btn btn-outline" style="flex:1;" data-nav="view-attendance">عرض السجل</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW 9: الإعدادات (SETTINGS) -->
+        <!-- 8. SETTINGS & TEMP DB WIPE -->
         <section id="view-settings" class="view-screen">
           <div class="page-header">
-            <div class="title-block">
-              <div class="title-row"><span class="accent-bar"></span><h1 class="page-h1">الإعدادات</h1></div>
-              <div class="page-sub">إعدادات المنشأة وساعات الدوام وسياسات التأمينات والإجازات</div>
-            </div>
-            <div class="header-actions">
-              <button type="button" class="btn btn-green" id="btn-save-settings">حفظ الإعدادات</button>
+            <div>
+              <h1 class="page-title">الإعدادات وإدارة النظام</h1>
+              <p class="page-desc">إعدادات المنشأة وأدوات الاختبار</p>
             </div>
           </div>
 
-          <div class="cards-grid-2">
-            <div class="panel-box">
-              <div class="panel-head">
-                <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">بيانات المنشأة والدوام</h2></div>
-              </div>
-              <div class="form-grid-2">
-                <div class="field-grp">
-                  <label class="field-lbl">اسم المنشأة</label>
-                  <input type="text" class="ctrl-input" value="شركة برايم للتجارة" />
-                </div>
-                <div class="field-grp">
-                  <label class="field-lbl">الرقم الموحد / السجل</label>
-                  <input type="text" class="ctrl-input" value="7019482310" />
-                </div>
-                <div class="field-grp">
-                  <label class="field-lbl">بداية الدوام الرسمي</label>
-                  <input type="text" class="ctrl-input" value="08:00 ص" />
-                </div>
-                <div class="field-grp">
-                  <label class="field-lbl">نهاية الدوام الرسمي</label>
-                  <input type="text" class="ctrl-input" value="04:00 م" />
-                </div>
-                <div class="field-grp">
-                  <label class="field-lbl">فترة السماح بالتأخير (دقيقة)</label>
-                  <input type="number" class="ctrl-input" value="15" />
-                </div>
-                <div class="field-grp">
-                  <label class="field-lbl">الإجازة السنوية الافتراضية</label>
-                  <input type="number" class="ctrl-input" value="21" />
-                </div>
-              </div>
-            </div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:8px;">حالة الاتصال بقاعدة البيانات</h3>
+            <p style="font-size:13px;color:var(--prime-muted);">متصل مباشرة بـ Cloudflare D1 (`prime-db`) عبر `prime-api`.</p>
+          </div>
 
-            <div class="panel-box">
-              <div class="panel-head">
-                <div class="panel-title-wrap"><span class="gold-strip"></span><h2 class="panel-title">السياسات والتنبيهات الآلية</h2></div>
-              </div>
-              <div style="display:flex; flex-direction:column; gap:10px;">
-                <div class="toggle-row">
-                  <div>
-                    <div class="row-main">استقطاع التأمينات الاجتماعية (GOSI)</div>
-                    <div class="row-sub">احتساب حصة الموظف السعودي تلقائياً في مسير الرواتب</div>
-                  </div>
-                  <input type="checkbox" class="toggle-switch" checked />
-                </div>
-                <div class="toggle-row">
-                  <div>
-                    <div class="row-main">تنبيهات انتهاء العقود والإقامات</div>
-                    <div class="row-sub">إرسال تنبيه عاجل قبل 60 يوماً من تاريخ الانتهاء</div>
-                  </div>
-                  <input type="checkbox" class="toggle-switch" checked />
-                </div>
-                <div class="toggle-row">
-                  <div>
-                    <div class="row-main">خصم التأخير التلقائي</div>
-                    <div class="row-sub">ربط دقائق التأخير بعد فترة السماح بمسير الرواتب</div>
-                  </div>
-                  <input type="checkbox" class="toggle-switch" />
-                </div>
-              </div>
-            </div>
+          <!-- TEMPORARY TESTING WIPE CARD -->
+          <div class="danger-zone">
+            <h3>مسح بيانات التجربة (وضع الاختبار المؤقت)</h3>
+            <p>سيقوم هذا الزر بحذف جميع سجلات الموظفين، العقود، الحضور، الإجازات، السلف، ومسيرات الرواتب فوراً من قاعدة البيانات مع الإبقاء على حسابات الدخول والصلاحيات.</p>
+            <button id="btn-wipe-db" type="button" class="btn btn-danger">مسح جميع بيانات قاعدة البيانات الآن</button>
           </div>
         </section>
 
@@ -2143,144 +455,75 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       5. MODAL DIALOG & TOAST NOTIFICATION
-       ======================================================================== -->
-  <div id="prime-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card">
+  <!-- Shared Modal -->
+  <div id="prime-modal" class="modal-backdrop">
+    <div class="modal-box">
       <div class="modal-head">
-        <div id="prime-modal-title" class="modal-title">إجراء</div>
-        <button type="button" id="prime-modal-close" class="modal-x" title="إغلاق">×</button>
+        <span id="prime-modal-title">عنوان</span>
+        <button id="prime-modal-close" style="background:transparent;border:none;color:#fff;font-size:16px;cursor:pointer;">✕</button>
       </div>
       <div id="prime-modal-body" class="modal-body"></div>
-      <div id="prime-modal-foot" class="modal-foot">
-        <button type="button" id="prime-modal-cancel" class="btn btn-outline">إلغاء</button>
-        <button type="button" id="prime-modal-confirm" class="btn btn-green">حفظ وتأكيد</button>
+      <div class="modal-foot">
+        <button id="prime-modal-cancel" type="button" class="btn btn-outline">إلغاء</button>
+        <button id="prime-modal-confirm" type="button" class="btn btn-green">حفظ وتأكيد</button>
       </div>
     </div>
   </div>
 
-  <div id="prime-toast" class="toast-box"></div>
+  <div id="prime-toast" class="prime-toast"></div>
 
-  <!-- ========================================================================
-       6. JAVASCRIPT: ELECTRON DETECTION, MOBILE DRAWER & HR INTERACTIVITY
-       ======================================================================== -->
+  <!-- API Client -->
+  <script src="api.js"></script>
+
+  <!-- Main Application Logic -->
   <script>
     (function () {
-      // ----------------------------------------------------------------------
-      // A. Environment-Aware Electron Title Bar
-      // ----------------------------------------------------------------------
-      const isElectron = typeof window !== 'undefined' && typeof window.require === 'function';
-      let ipc = null;
+      let cachedEmployees = [];
+      let currentRunId = null;
+      let currentRunPeriod = null;
 
+      // Electron Titlebar
+      const isElectron = typeof window !== 'undefined' && typeof window.require === 'function';
       if (isElectron) {
         document.body.classList.add('is-electron');
         try {
-          ipc = window.require('electron').ipcRenderer;
-        } catch (e) {
-          ipc = null;
-        }
-
-        document.getElementById('btn-min')?.addEventListener('click', () => {
-          if (ipc) ipc.send('window-minimize');
-        });
-        document.getElementById('btn-max')?.addEventListener('click', () => {
-          if (ipc) ipc.send('window-maximize');
-        });
-        document.getElementById('btn-close')?.addEventListener('click', () => {
-          if (ipc) ipc.send('window-close');
-        });
+          const { ipcRenderer } = window.require('electron');
+          document.getElementById('btn-min')?.addEventListener('click', () => ipcRenderer.send('window-minimize'));
+          document.getElementById('btn-max')?.addEventListener('click', () => ipcRenderer.send('window-maximize'));
+          document.getElementById('btn-close')?.addEventListener('click', () => ipcRenderer.send('window-close'));
+        } catch (e) {}
       }
 
-      // ----------------------------------------------------------------------
-      // B. Toast Notification & Unsaved State Helpers
-      // ----------------------------------------------------------------------
+      // Toast Helper
       const toastEl = document.getElementById('prime-toast');
-      const saveStatusEl = document.getElementById('save-status');
       let toastTimer = null;
-
       function showToast(msg) {
         if (!toastEl) return;
         toastEl.textContent = msg;
         toastEl.classList.add('is-shown');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), 2800);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), 3000);
       }
 
-      function markUnsaved() {
-        if (saveStatusEl) {
-          saveStatusEl.textContent = 'توجد تغييرات غير محفوظة';
-          saveStatusEl.classList.add('has-unsaved');
-        }
-      }
-
-      function markSaved() {
-        if (saveStatusEl) {
-          saveStatusEl.textContent = 'جميع البيانات محفوظة';
-          saveStatusEl.classList.remove('has-unsaved');
-        }
-        showToast('تم حفظ جميع البيانات بنجاح');
-      }
-
-      document.getElementById('btn-sb-save')?.addEventListener('click', markSaved);
-      document.getElementById('btn-mobile-save')?.addEventListener('click', markSaved);
-      document.getElementById('btn-save-settings')?.addEventListener('click', () => {
-        markSaved();
-        showToast('تم حفظ إعدادات المنشأة بنجاح');
-      });
-
-      // ----------------------------------------------------------------------
-      // C. Mobile Slide-Over Drawer Toggle
-      // ----------------------------------------------------------------------
+      // Mobile Drawer & Navigation
       const sidebar = document.getElementById('app-sidebar');
       const backdrop = document.getElementById('drawer-backdrop');
-
-      function openMobileDrawer() {
-        sidebar?.classList.add('is-open');
-        backdrop?.classList.add('is-open');
-      }
-
-      function closeMobileDrawer() {
-        sidebar?.classList.remove('is-open');
-        backdrop?.classList.remove('is-open');
-      }
-
-      document.getElementById('btn-open-drawer')?.addEventListener('click', openMobileDrawer);
-      document.getElementById('btn-close-drawer')?.addEventListener('click', closeMobileDrawer);
-      backdrop?.addEventListener('click', closeMobileDrawer);
-
-      // ----------------------------------------------------------------------
-      // D. View Navigation (9 Screens)
-      // ----------------------------------------------------------------------
-      const allViews = document.querySelectorAll('.view-screen');
-      const navBtns = document.querySelectorAll('.sidebar .nav-btn');
+      const closeDrawer = () => { sidebar?.classList.remove('is-open'); backdrop?.classList.remove('is-open'); };
+      document.getElementById('btn-open-drawer')?.addEventListener('click', () => { sidebar?.classList.add('is-open'); backdrop?.classList.add('is-open'); });
+      backdrop?.addEventListener('click', closeDrawer);
 
       function switchView(viewId) {
-        const target = document.getElementById(viewId);
-        if (!target) return;
-
-        allViews.forEach(v => v.classList.remove('is-visible'));
-        target.classList.add('is-visible');
-
-        navBtns.forEach(b => b.classList.toggle('is-active', b.dataset.nav === viewId));
-        closeMobileDrawer();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('is-visible'));
+        document.getElementById(viewId)?.classList.add('is-visible');
+        document.querySelectorAll('.sidebar .nav-btn').forEach(b => b.classList.toggle('is-active', b.dataset.nav === viewId));
+        closeDrawer();
       }
-
       document.addEventListener('click', (e) => {
-        const navTrigger = e.target.closest('[data-nav]');
-        if (navTrigger) {
-          switchView(navTrigger.dataset.nav);
-        }
-        const toastTrigger = e.target.closest('[data-toast]');
-        if (toastTrigger) {
-          showToast(toastTrigger.dataset.toast);
-        }
+        const nav = e.target.closest('[data-nav]');
+        if (nav) switchView(nav.dataset.nav);
       });
 
-      // ----------------------------------------------------------------------
-      // E. Modal Dialog Helper
-      // ----------------------------------------------------------------------
+      // Modal Helper
       const modalBackdrop = document.getElementById('prime-modal');
       const modalTitleEl = document.getElementById('prime-modal-title');
       const modalBodyEl = document.getElementById('prime-modal-body');
@@ -2295,285 +538,398 @@
         confirmCallback = onConfirm || null;
         modalBackdrop.classList.add('is-open');
       }
-
-      function closeModal() {
-        modalBackdrop.classList.remove('is-open');
-        confirmCallback = null;
-      }
-
+      function closeModal() { modalBackdrop.classList.remove('is-open'); confirmCallback = null; }
       document.getElementById('prime-modal-close')?.addEventListener('click', closeModal);
       document.getElementById('prime-modal-cancel')?.addEventListener('click', closeModal);
-      modalBackdrop?.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) closeModal();
-      });
-      modalConfirmBtn?.addEventListener('click', () => {
+      modalConfirmBtn?.addEventListener('click', async () => {
         const fn = confirmCallback;
         closeModal();
-        if (fn) fn();
+        if (fn) await fn();
       });
 
-      // Sidebar Exit & Support Icons
-      document.getElementById('btn-sb-exit')?.addEventListener('click', () => {
-        closeMobileDrawer();
-        openModal({
-          title: 'تأكيد الخروج',
-          bodyHtml: '<p style="font-weight:600;">هل ترغب في إغلاق نظام الموارد البشرية – برايم؟</p>',
-          confirmText: 'خروج',
-          confirmClass: 'btn btn-danger',
-          onConfirm: () => {
-            if (ipc) ipc.send('window-close');
-            else showToast('تم تسجيل الخروج من الجلسة');
-          }
-        });
-      });
+      // Logout
+      document.getElementById('btn-sb-exit')?.addEventListener('click', () => PrimeAPI.logout());
 
-      document.getElementById('btn-whatsapp')?.addEventListener('click', () => {
-        closeMobileDrawer();
-        showToast('التواصل المباشر مع الدعم الفني عبر واتساب: 966500000000+');
-      });
-
-      document.getElementById('btn-support')?.addEventListener('click', () => {
-        closeMobileDrawer();
-        showToast('مدير النظام: الإدارة العامة للموارد البشرية — برايم');
-      });
-
-      // ----------------------------------------------------------------------
-      // F. Live Table Search & Dropdown Filters
-      // ----------------------------------------------------------------------
+      // Live Search & Filters
       document.querySelectorAll('[data-filter-scope]').forEach(scope => {
         const searchInput = scope.querySelector('.js-search');
         const selects = Array.from(scope.querySelectorAll('.js-filter'));
         const tbody = scope.querySelector('tbody');
-
         function filterRows() {
           if (!tbody) return;
           const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
           const activeFilters = selects.map(s => s.value.trim()).filter(Boolean);
-
           Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+            if (tr.querySelector('.empty-row')) return;
             const text = tr.textContent.toLowerCase();
-            const okSearch = !q || text.includes(q);
-            const okSelect = activeFilters.every(val => tr.textContent.includes(val));
-            tr.style.display = (okSearch && okSelect) ? '' : 'none';
+            tr.style.display = ((!q || text.includes(q)) && activeFilters.every(val => tr.textContent.includes(val))) ? '' : 'none';
           });
         }
-
         searchInput?.addEventListener('input', filterRows);
         selects.forEach(sel => sel.addEventListener('change', filterRows));
         scope.querySelector('.js-clear-filters')?.addEventListener('click', () => {
           if (searchInput) searchInput.value = '';
           selects.forEach(s => { s.selectedIndex = 0; });
           filterRows();
-          showToast('تم مسح الفلاتر');
         });
       });
 
-      // ----------------------------------------------------------------------
-      // G. Employees: Row Selection Detail Card + Add Employee Modal
-      // ----------------------------------------------------------------------
-      const empTbody = document.getElementById('tbody-employees');
-      const empDetailBody = document.getElementById('emp-detail-body');
+      // ================= LIVE DATA LOADERS =================
+      async function loadEmployees() {
+        const { employees } = await PrimeAPI.json('/api/hr/employees');
+        cachedEmployees = employees || [];
 
-      empTbody?.addEventListener('click', (e) => {
-        const tr = e.target.closest('tr');
+        const empTbody = document.getElementById('tbody-employees');
+        const contractTbody = document.getElementById('tbody-contracts');
+
+        if (empTbody) {
+          empTbody.innerHTML = cachedEmployees.length ? cachedEmployees.map(e => {
+            const totalSal = Number(e.basic_salary || 0) + Number(e.housing_allowance || 0) + Number(e.transport_allowance || 0) + Number(e.other_allowance || 0);
+            return `
+              <tr data-id="${e.id}">
+                <td class="td-bold">${e.emp_code}</td>
+                <td class="td-bold">${e.full_name_ar}</td>
+                <td>${e.national_id}</td>
+                <td>${e.nationality_type === 'saudi' ? 'سعودي' : 'مقيم'}</td>
+                <td>${e.hire_date}</td>
+                <td>${e.job_title_ar || '—'}</td>
+                <td class="td-bold">${totalSal.toLocaleString()} ر.س</td>
+                <td><span class="badge ${e.status === 'active' ? 'b-green' : 'b-amber'}">${e.status === 'active' ? 'على رأس العمل' : e.status}</span></td>
+              </tr>`;
+          }).join('') : '<tr><td colspan="8" class="empty-row">لا يوجد موظفون مسجلون حالياً</td></tr>';
+        }
+
+        if (contractTbody) {
+          contractTbody.innerHTML = cachedEmployees.length ? cachedEmployees.map(e => `
+            <tr>
+              <td class="td-bold">${e.emp_code}</td>
+              <td class="td-bold">${e.full_name_ar}</td>
+              <td>${e.contract_type === 'fixed' ? 'محدد المدة' : 'غير محدد'}</td>
+              <td>${e.contract_start || e.hire_date}</td>
+              <td>${Number(e.basic_salary || 0).toLocaleString()}</td>
+              <td>${Number(e.housing_allowance || 0).toLocaleString()}</td>
+              <td>${Number(e.transport_allowance || 0).toLocaleString()}</td>
+              <td class="td-bold">${Number(e.gosi_wage || 0).toLocaleString()}</td>
+            </tr>`).join('') : '<tr><td colspan="8" class="empty-row">لا توجد عقود نشطة</td></tr>';
+        }
+
+        document.getElementById('dash-kpi-total').textContent = String(cachedEmployees.length);
+        document.getElementById('dash-kpi-active').textContent = String(cachedEmployees.filter(e => e.status === 'active').length);
+      }
+
+      // Employee Row Selection
+      document.getElementById('tbody-employees')?.addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-id]');
         if (!tr) return;
-
-        empTbody.querySelectorAll('tr').forEach(r => r.classList.remove('is-selected'));
+        document.querySelectorAll('#tbody-employees tr').forEach(r => r.classList.remove('is-selected'));
         tr.classList.add('is-selected');
-
-        const c = Array.from(tr.children).map(td => td.textContent.trim());
-        empDetailBody.innerHTML = `
-          <div class="drawer-kv-list" style="margin-top:10px;">
-            <div class="drawer-kv"><span>الرقم الوظيفي</span><span>${c[0]}</span></div>
-            <div class="drawer-kv"><span>اسم الموظف</span><span>${c[1]}</span></div>
-            <div class="drawer-kv"><span>الجنسية</span><span>${c[2]}</span></div>
-            <div class="drawer-kv"><span>القسم</span><span>${c[3]}</span></div>
-            <div class="drawer-kv"><span>المسمى</span><span>${c[4]}</span></div>
-            <div class="drawer-kv"><span>الفرع</span><span>${c[5]}</span></div>
-            <div class="drawer-kv"><span>الحالة</span><span>${c[6]}</span></div>
-            <div class="drawer-kv"><span>إجمالي الراتب</span><span style="color:var(--prime-green); font-size:13.5px;">${c[7]} ر.س</span></div>
-          </div>
-        `;
+        const emp = cachedEmployees.find(x => String(x.id) === tr.dataset.id);
+        if (!emp) return;
+        document.getElementById('emp-detail-body').innerHTML = `
+          <div class="drawer-kv-list" style="margin-top:8px;">
+            <div class="drawer-kv"><span>الرقم الوظيفي</span><span>${emp.emp_code}</span></div>
+            <div class="drawer-kv"><span>الاسم</span><span>${emp.full_name_ar}</span></div>
+            <div class="drawer-kv"><span>الهوية / الإقامة</span><span>${emp.national_id}</span></div>
+            <div class="drawer-kv"><span>تاريخ المباشرة</span><span>${emp.hire_date}</span></div>
+            <div class="drawer-kv"><span>البنك</span><span>${emp.bank_name || '—'}</span></div>
+            <div class="drawer-kv"><span>الآيبان</span><span style="font-size:11px;">${emp.iban || '—'}</span></div>
+          </div>`;
       });
 
+      // Add Employee Modal
       function openAddEmployeeModal() {
         openModal({
           title: 'إضافة موظف جديد',
           bodyHtml: `
             <div class="form-grid-2">
-              <div class="field-grp"><label class="field-lbl">الرقم الوظيفي</label><input id="new-emp-id" type="text" class="ctrl-input" value="1041" /></div>
-              <div class="field-grp"><label class="field-lbl">اسم الموظف الكامل</label><input id="new-emp-name" type="text" class="ctrl-input" placeholder="مثال: طارق عبدالعزيز الزهراني" /></div>
-              <div class="field-grp"><label class="field-lbl">الجنسية</label><select id="new-emp-nat" class="ctrl-select" style="width:100%"><option>سعودي</option><option>مقيم</option></select></div>
-              <div class="field-grp"><label class="field-lbl">القسم</label><select id="new-emp-dept" class="ctrl-select" style="width:100%"><option>المالية</option><option>العمليات</option><option>خدمة العملاء</option><option>تقنية المعلومات</option><option>الشؤون الإدارية</option></select></div>
-              <div class="field-grp"><label class="field-lbl">المسمى الوظيفي</label><input id="new-emp-role" type="text" class="ctrl-input" placeholder="مثال: محلل بيانات" /></div>
-              <div class="field-grp"><label class="field-lbl">إجمالي الراتب (ر.س)</label><input id="new-emp-sal" type="number" class="ctrl-input" value="11500" /></div>
-            </div>
-          `,
-          confirmText: 'إضافة الموظف',
-          onConfirm: () => {
-            const id = document.getElementById('new-emp-id').value.trim() || '1041';
-            const name = document.getElementById('new-emp-name').value.trim() || 'طارق عبدالعزيز الزهراني';
-            const nat = document.getElementById('new-emp-nat').value;
-            const dept = document.getElementById('new-emp-dept').value;
-            const role = document.getElementById('new-emp-role').value.trim() || 'أخصائي إداري';
-            const sal = Number(document.getElementById('new-emp-sal').value || 11500).toLocaleString();
-
-            const tr = document.createElement('tr');
-            tr.innerHTML = `<td class="td-bold">${id}</td><td class="td-bold">${name}</td><td>${nat}</td><td>${dept}</td><td>${role}</td><td>جدة</td><td><span class="badge b-green">على رأس العمل</span></td><td class="td-bold">${sal}</td>`;
-            empTbody?.prepend(tr);
-
-            const totalEl = document.getElementById('dash-kpi-total');
-            const activeEl = document.getElementById('dash-kpi-active');
-            if (totalEl) totalEl.textContent = String(Number(totalEl.textContent) + 1);
-            if (activeEl) activeEl.textContent = String(Number(activeEl.textContent) + 1);
-
-            markUnsaved();
-            showToast(`تمت إضافة الموظف (${name}) بنجاح`);
-            switchView('view-employees');
+              <div class="field-grp"><label class="field-lbl">الرقم الوظيفي *</label><input id="new-emp-code" type="text" class="ctrl-input" placeholder="1001" /></div>
+              <div class="field-grp"><label class="field-lbl">اسم الموظف الكامل *</label><input id="new-emp-name" type="text" class="ctrl-input" /></div>
+              <div class="field-grp"><label class="field-lbl">رقم الهوية / الإقامة (10 أرقام) *</label><input id="new-emp-nid" type="text" maxlength="10" class="ctrl-input" /></div>
+              <div class="field-grp"><label class="field-lbl">الجنسية *</label><select id="new-emp-nat" class="ctrl-select"><option value="saudi">سعودي</option><option value="non_saudi">مقيم</option></select></div>
+              <div class="field-grp"><label class="field-lbl">تاريخ المباشرة *</label><input id="new-emp-hire" type="date" class="ctrl-input" /></div>
+              <div class="field-grp"><label class="field-lbl">المسمى الوظيفي</label><input id="new-emp-role" type="text" class="ctrl-input" /></div>
+              <div class="field-grp"><label class="field-lbl">الراتب الأساسي (ر.س)</label><input id="new-emp-basic" type="number" class="ctrl-input" value="0" /></div>
+              <div class="field-grp"><label class="field-lbl">بدل السكن (ر.س)</label><input id="new-emp-housing" type="number" class="ctrl-input" value="0" /></div>
+              <div class="field-grp"><label class="field-lbl">بدل النقل (ر.س)</label><input id="new-emp-transport" type="number" class="ctrl-input" value="0" /></div>
+              <div class="field-grp"><label class="field-lbl">اسم البنك</label><input id="new-emp-bank" type="text" class="ctrl-input" placeholder="Al Rajhi / SNB" /></div>
+              <div class="field-grp" style="grid-column:span 2;"><label class="field-lbl">رقم الآيبان (SA + 22 خانة)</label><input id="new-emp-iban" type="text" maxlength="24" class="ctrl-input" placeholder="SA0000000000000000000000" /></div>
+            </div>`,
+          confirmText: 'حفظ الموظف',
+          onConfirm: async () => {
+            try {
+              await PrimeAPI.json('/api/hr/employees', {
+                method: 'POST',
+                body: JSON.stringify({
+                  emp_code: document.getElementById('new-emp-code').value,
+                  full_name_ar: document.getElementById('new-emp-name').value,
+                  national_id: document.getElementById('new-emp-nid').value,
+                  nationality_type: document.getElementById('new-emp-nat').value,
+                  hire_date: document.getElementById('new-emp-hire').value,
+                  job_title_ar: document.getElementById('new-emp-role').value,
+                  basic_salary: Number(document.getElementById('new-emp-basic').value || 0),
+                  housing_allowance: Number(document.getElementById('new-emp-housing').value || 0),
+                  transport_allowance: Number(document.getElementById('new-emp-transport').value || 0),
+                  bank_name: document.getElementById('new-emp-bank').value || null,
+                  iban: document.getElementById('new-emp-iban').value || null
+                })
+              });
+              await loadEmployees();
+              showToast('تم حفظ الموظف في قاعدة البيانات بنجاح');
+              switchView('view-employees');
+            } catch (err) {
+              showToast(err.message);
+            }
           }
         });
       }
-
       document.getElementById('btn-dash-add-emp')?.addEventListener('click', openAddEmployeeModal);
       document.getElementById('btn-emp-add')?.addEventListener('click', openAddEmployeeModal);
 
-      // ----------------------------------------------------------------------
-      // H. Contracts & Documents One-Click Renewal Modals
-      // ----------------------------------------------------------------------
-      document.getElementById('tbody-contracts')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.js-renew-contract');
-        if (!btn) return;
-        const tr = btn.closest('tr');
-        const empName = tr.children[1].textContent.trim();
+      // Attendance Loader & Add Modal
+      async function loadAttendance() {
+        const { attendance } = await PrimeAPI.json('/api/hr/attendance');
+        const tbody = document.getElementById('tbody-attendance');
+        if (!tbody) return;
+        tbody.innerHTML = attendance.length ? attendance.map(a => `
+          <tr>
+            <td>${a.work_date}</td>
+            <td class="td-bold">${a.emp_code}</td>
+            <td class="td-bold">${a.full_name_ar}</td>
+            <td>${a.status}</td>
+            <td class="td-bold">${a.overtime_hours}</td>
+            <td>${a.notes || '—'}</td>
+          </tr>`).join('') : '<tr><td colspan="6" class="empty-row">لا توجد سجلات حضور مسجلة</td></tr>';
+      }
 
+      document.getElementById('btn-add-attendance')?.addEventListener('click', () => {
+        if (!cachedEmployees.length) return showToast('أضف موظفاً أولاً');
+        const opts = cachedEmployees.map(e => `<option value="${e.id}">${e.emp_code} - ${e.full_name_ar}</option>`).join('');
         openModal({
-          title: `تجديد عقد — ${empName}`,
+          title: 'تسجيل حضور / ساعات إضافية',
           bodyHtml: `
-            <p>تأكيد تجديد عقد الموظف <strong>${empName}</strong> لمدة سنة ميلادية كاملة؟</p>
-            <div class="field-grp"><label class="field-lbl">تاريخ الانتهاء الجديد</label><input type="text" class="ctrl-input" value="2027/12/11" /></div>
-          `,
-          confirmText: 'تأكيد التجديد',
-          onConfirm: () => {
-            tr.querySelector('.js-end-date').textContent = '2027/12/11';
-            const badge = tr.querySelector('.js-status');
-            badge.textContent = 'ساري';
-            badge.className = 'badge b-green js-status';
-            btn.textContent = 'تم التجديد';
-            btn.className = 'btn btn-outline btn-sm';
-            markUnsaved();
-            showToast(`تم تجديد عقد ${empName} بنجاح`);
+            <div class="form-grid-2">
+              <div class="field-grp"><label class="field-lbl">الموظف</label><select id="att-emp" class="ctrl-select">${opts}</select></div>
+              <div class="field-grp"><label class="field-lbl">التاريخ</label><input id="att-date" type="date" class="ctrl-input" value="2026-12-12" /></div>
+              <div class="field-grp"><label class="field-lbl">الحالة</label><select id="att-status" class="ctrl-select"><option value="present">حاضر</option><option value="absent">غائب (بدون عذر)</option></select></div>
+              <div class="field-grp"><label class="field-lbl">ساعات الإضافي</label><input id="att-ot" type="number" step="0.5" class="ctrl-input" value="0" /></div>
+            </div>`,
+          onConfirm: async () => {
+            try {
+              await PrimeAPI.json('/api/hr/attendance', {
+                method: 'POST',
+                body: JSON.stringify({
+                  employee_id: Number(document.getElementById('att-emp').value),
+                  work_date: document.getElementById('att-date').value,
+                  status: document.getElementById('att-status').value,
+                  overtime_hours: Number(document.getElementById('att-ot').value || 0)
+                })
+              });
+              await loadAttendance();
+              showToast('تم حفظ سجل الحضور');
+            } catch (err) { showToast(err.message); }
           }
         });
       });
 
-      document.querySelector('#view-documents tbody')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.js-renew-doc');
+      // Leaves Loader, Request & Approve/Reject
+      async function loadLeaves() {
+        const { leaves } = await PrimeAPI.json('/api/hr/leaves');
+        const tbody = document.getElementById('tbody-leaves');
+        if (!tbody) return;
+        const typeMap = { annual: 'سنوية', sick: 'مرضية', unpaid: 'بدون راتب', emergency: 'اضطرارية' };
+        tbody.innerHTML = leaves.length ? leaves.map(l => `
+          <tr>
+            <td class="td-bold">${l.emp_code}</td>
+            <td class="td-bold">${l.full_name_ar}</td>
+            <td>${typeMap[l.leave_type] || l.leave_type}</td>
+            <td>${l.start_date}</td>
+            <td>${l.end_date}</td>
+            <td class="td-bold">${l.days_count} أيام</td>
+            <td><span class="badge ${l.status === 'approved' ? 'b-green' : l.status === 'rejected' ? 'b-red' : 'b-amber'}">${l.status === 'approved' ? 'موافق عليها' : l.status === 'rejected' ? 'مرفوضة' : 'قيد المراجعة'}</span></td>
+            <td>${l.status === 'pending' ? `
+              <button type="button" class="btn btn-green btn-sm js-lv-act" data-id="${l.id}" data-st="approved">موافقة</button>
+              <button type="button" class="btn btn-danger btn-sm js-lv-act" data-id="${l.id}" data-st="rejected">رفض</button>` : '—'}
+            </td>
+          </tr>`).join('') : '<tr><td colspan="8" class="empty-row">لا توجد طلبات إجازة</td></tr>';
+
+        document.getElementById('dash-kpi-leaves').textContent = String(leaves.filter(l => l.status === 'pending').length);
+      }
+
+      document.getElementById('tbody-leaves')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.js-lv-act');
         if (!btn) return;
-        const tr = btn.closest('tr');
-        const empName = tr.children[1].textContent.trim();
-        const docType = tr.children[2].textContent.trim();
-
-        tr.querySelector('.js-doc-exp').textContent = '2027/12/11';
-        const daysEl = tr.querySelector('.js-doc-days');
-        daysEl.textContent = '365 يوم';
-        daysEl.style.color = 'var(--prime-success)';
-        const badge = tr.querySelector('.js-status');
-        badge.textContent = 'سارية';
-        badge.className = 'badge b-green js-status';
-        markUnsaved();
-        showToast(`تم تحديث صلاحية (${docType}) للموظف ${empName}`);
-      });
-
-      // ----------------------------------------------------------------------
-      // I. Leaves: Live Approve / Reject & Request Modal
-      // ----------------------------------------------------------------------
-      document.getElementById('tbody-leaves')?.addEventListener('click', (e) => {
-        const approveBtn = e.target.closest('.js-leave-approve');
-        const rejectBtn = e.target.closest('.js-leave-reject');
-        if (!approveBtn && !rejectBtn) return;
-
-        const tr = e.target.closest('tr');
-        const badge = tr.querySelector('.js-leave-status');
-        const empName = tr.children[1].textContent.trim();
-
-        if (approveBtn) {
-          badge.textContent = 'موافق عليها';
-          badge.className = 'badge b-green js-leave-status';
-          tr.lastElementChild.innerHTML = '<span class="field-hint">معتمدة</span>';
-          showToast(`تمت الموافقة على إجازة ${empName}`);
-        } else {
-          badge.textContent = 'مرفوضة';
-          badge.className = 'badge b-red js-leave-status';
-          tr.lastElementChild.innerHTML = '<span class="field-hint">مرفوضة</span>';
-          showToast(`تم رفض طلب إجازة ${empName}`);
-        }
-        markUnsaved();
+        try {
+          await PrimeAPI.json(`/api/hr/leaves/${btn.dataset.id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: btn.dataset.st })
+          });
+          await loadLeaves();
+          showToast('تم تحديث حالة الإجازة');
+        } catch (err) { showToast(err.message); }
       });
 
       document.getElementById('btn-add-leave')?.addEventListener('click', () => {
+        if (!cachedEmployees.length) return showToast('أضف موظفاً أولاً');
+        const opts = cachedEmployees.map(e => `<option value="${e.id}">${e.emp_code} - ${e.full_name_ar}</option>`).join('');
         openModal({
-          title: 'تسجيل طلب إجازة جديد',
+          title: 'طلب إجازة جديد',
           bodyHtml: `
             <div class="form-grid-2">
-              <div class="field-grp"><label class="field-lbl">اسم الموظف</label><input id="lv-emp" type="text" class="ctrl-input" value="أحمد فهد العتيبي" /></div>
-              <div class="field-grp"><label class="field-lbl">نوع الإجازة</label><select id="lv-type" class="ctrl-select" style="width:100%"><option>سنوية</option><option>اضطرارية</option><option>مرضية</option></select></div>
-              <div class="field-grp"><label class="field-lbl">من تاريخ</label><input id="lv-from" type="text" class="ctrl-input" value="2026/12/20" /></div>
-              <div class="field-grp"><label class="field-lbl">إلى تاريخ</label><input id="lv-to" type="text" class="ctrl-input" value="2026/12/24" /></div>
-            </div>
-          `,
-          confirmText: 'إرسال الطلب',
-          onConfirm: () => {
-            const name = document.getElementById('lv-emp').value.trim() || 'أحمد فهد العتيبي';
-            const type = document.getElementById('lv-type').value;
-            const from = document.getElementById('lv-from').value;
-            const to = document.getElementById('lv-to').value;
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td class="td-bold">1003</td>
-              <td class="td-bold">${name}</td>
-              <td>${type}</td>
-              <td>${from}</td>
-              <td>${to}</td>
-              <td class="td-bold">5 أيام</td>
-              <td>12 يوم</td>
-              <td><span class="badge b-amber js-leave-status">قيد المراجعة</span></td>
-              <td>
-                <div style="display:inline-flex; gap:6px;">
-                  <button type="button" class="btn btn-green btn-sm js-leave-approve">موافقة</button>
-                  <button type="button" class="btn btn-danger btn-sm js-leave-reject">رفض</button>
-                </div>
-              </td>
-            `;
-            document.getElementById('tbody-leaves')?.prepend(tr);
-            markUnsaved();
-            showToast(`تم تسجيل طلب إجازة لـ ${name}`);
+              <div class="field-grp"><label class="field-lbl">الموظف</label><select id="lv-emp" class="ctrl-select">${opts}</select></div>
+              <div class="field-grp"><label class="field-lbl">نوع الإجازة</label><select id="lv-type" class="ctrl-select"><option value="annual">سنوية</option><option value="sick">مرضية</option><option value="unpaid">بدون راتب</option><option value="emergency">اضطرارية</option></select></div>
+              <div class="field-grp"><label class="field-lbl">من تاريخ</label><input id="lv-from" type="date" class="ctrl-input" /></div>
+              <div class="field-grp"><label class="field-lbl">إلى تاريخ</label><input id="lv-to" type="date" class="ctrl-input" /></div>
+              <div class="field-grp"><label class="field-lbl">عدد الأيام</label><input id="lv-days" type="number" class="ctrl-input" value="1" /></div>
+            </div>`,
+          onConfirm: async () => {
+            try {
+              await PrimeAPI.json('/api/hr/leaves', {
+                method: 'POST',
+                body: JSON.stringify({
+                  employee_id: Number(document.getElementById('lv-emp').value),
+                  leave_type: document.getElementById('lv-type').value,
+                  start_date: document.getElementById('lv-from').value,
+                  end_date: document.getElementById('lv-to').value,
+                  days_count: Number(document.getElementById('lv-days').value || 1)
+                })
+              });
+              await loadLeaves();
+              showToast('تم إرسال طلب الإجازة');
+            } catch (err) { showToast(err.message); }
           }
         });
       });
 
-      // ----------------------------------------------------------------------
-      // J. Payroll Approval Modal
-      // ----------------------------------------------------------------------
-      document.getElementById('btn-approve-payroll')?.addEventListener('click', () => {
+      // Loans Loader & Add Modal
+      async function loadLoans() {
+        const { loans } = await PrimeAPI.json('/api/hr/loans');
+        const tbody = document.getElementById('tbody-loans');
+        if (!tbody) return;
+        tbody.innerHTML = loans.length ? loans.map(ln => `
+          <tr>
+            <td class="td-bold">${ln.emp_code}</td>
+            <td class="td-bold">${ln.full_name_ar}</td>
+            <td>${Number(ln.total_amount).toLocaleString()} ر.س</td>
+            <td>${Number(ln.monthly_installment).toLocaleString()} ر.س</td>
+            <td class="td-bold">${Number(ln.remaining_amount).toLocaleString()} ر.س</td>
+            <td>${ln.start_month}</td>
+            <td><span class="badge ${ln.status === 'active' ? 'b-amber' : 'b-green'}">${ln.status === 'active' ? 'نشطة' : 'مسددة'}</span></td>
+          </tr>`).join('') : '<tr><td colspan="7" class="empty-row">لا توجد سلف مسجلة</td></tr>';
+      }
+
+      document.getElementById('btn-add-loan')?.addEventListener('click', () => {
+        if (!cachedEmployees.length) return showToast('أضف موظفاً أولاً');
+        const opts = cachedEmployees.map(e => `<option value="${e.id}">${e.emp_code} - ${e.full_name_ar}</option>`).join('');
         openModal({
-          title: 'اعتماد مسير رواتب ديسمبر 2026',
-          bodyHtml: '<p>هل تؤكد اعتماد صرف مسير الرواتب الشهري بإجمالي <strong>508,380 ر.س</strong> لـ 39 موظفاً على رأس العمل؟</p>',
-          confirmText: 'اعتماد الصرف',
-          onConfirm: () => {
-            document.querySelectorAll('#tbody-payroll .js-pay-status').forEach(b => {
-              b.textContent = 'تم الاعتماد';
-              b.className = 'badge b-green js-pay-status';
-            });
-            markUnsaved();
-            showToast('تم اعتماد مسير الرواتب بنجاح');
+          title: 'إضافة سلفة موظف',
+          bodyHtml: `
+            <div class="form-grid-2">
+              <div class="field-grp"><label class="field-lbl">الموظف</label><select id="ln-emp" class="ctrl-select">${opts}</select></div>
+              <div class="field-grp"><label class="field-lbl">شهر بداية الاستقطاع</label><input id="ln-month" type="month" class="ctrl-input" value="2026-12" /></div>
+              <div class="field-grp"><label class="field-lbl">إجمالي مبلغ السلفة (ر.س)</label><input id="ln-total" type="number" class="ctrl-input" value="3000" /></div>
+              <div class="field-grp"><label class="field-lbl">القسط الشهري (ر.س)</label><input id="ln-inst" type="number" class="ctrl-input" value="1000" /></div>
+            </div>`,
+          onConfirm: async () => {
+            try {
+              await PrimeAPI.json('/api/hr/loans', {
+                method: 'POST',
+                body: JSON.stringify({
+                  employee_id: Number(document.getElementById('ln-emp').value),
+                  start_month: document.getElementById('ln-month').value,
+                  total_amount: Number(document.getElementById('ln-total').value || 0),
+                  monthly_installment: Number(document.getElementById('ln-inst').value || 0)
+                })
+              });
+              await loadLoans();
+              showToast('تم تسجيل السلفة بنجاح');
+            } catch (err) { showToast(err.message); }
           }
         });
+      });
+
+      // Payroll Loader, Generate, Approve & Export WPS
+      async function loadPayroll() {
+        const { runs } = await PrimeAPI.json('/api/hr/payroll/runs');
+        const tbody = document.getElementById('tbody-payroll');
+        if (!tbody) return;
+        if (!runs.length) {
+          currentRunId = null;
+          currentRunPeriod = null;
+          document.getElementById('dash-kpi-payroll').textContent = '0';
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-row">اختر الشهر واضغط "احتساب مسير الشهر"</td></tr>';
+          return;
+        }
+        const latest = await PrimeAPI.json(`/api/hr/payroll/runs/${runs[0].id}`);
+        currentRunId = latest.run.id;
+        currentRunPeriod = latest.run.period_month;
+        document.getElementById('dash-kpi-payroll').textContent = Number(latest.run.total_net || 0).toLocaleString();
+
+        tbody.innerHTML = latest.items.length ? latest.items.map(i => `
+          <tr>
+            <td class="td-bold">${i.emp_code}</td>
+            <td class="td-bold">${i.full_name_ar}</td>
+            <td>${Number(i.basic_salary).toLocaleString()}</td>
+            <td>${(Number(i.housing_allowance) + Number(i.transport_allowance) + Number(i.other_allowance)).toLocaleString()}</td>
+            <td>${Number(i.overtime_amount).toLocaleString()}</td>
+            <td>${Number(i.gosi_employee).toLocaleString()}</td>
+            <td>${(Number(i.absence_deduction) + Number(i.loan_deduction)).toLocaleString()}</td>
+            <td class="td-bold" style="color:var(--prime-green);">${Number(i.net_salary).toLocaleString()}</td>
+            <td><span class="badge ${latest.run.status === 'approved' ? 'b-green' : 'b-amber'}">${latest.run.status === 'approved' ? 'معتمد' : 'مسودة'}</span></td>
+          </tr>`).join('') : '<tr><td colspan="9" class="empty-row">لا يوجد موظفون نشطون في هذا المسير</td></tr>';
+      }
+
+      document.getElementById('btn-gen-payroll')?.addEventListener('click', async () => {
+        const period_month = document.getElementById('payroll-month-input').value;
+        try {
+          await PrimeAPI.json('/api/hr/payroll/runs/generate', {
+            method: 'POST',
+            body: JSON.stringify({ period_month })
+          });
+          await loadPayroll();
+          showToast(`تم احتساب مسير شهر ${period_month} بنجاح`);
+        } catch (err) { showToast(err.message); }
+      });
+
+      document.getElementById('btn-approve-payroll')?.addEventListener('click', async () => {
+        if (!currentRunId) return showToast('لا يوجد مسير لاعتماده');
+        try {
+          await PrimeAPI.json(`/api/hr/payroll/runs/${currentRunId}/approve`, { method: 'POST' });
+          await Promise.all([loadPayroll(), loadLoans()]);
+          showToast('تم اعتماد المسير وخصم أقساط السلف');
+        } catch (err) { showToast(err.message); }
+      });
+
+      document.getElementById('btn-export-wps')?.addEventListener('click', async () => {
+        if (!currentRunId) return showToast('لا يوجد مسير لتصديره');
+        try {
+          await PrimeAPI.downloadWPS(currentRunId, currentRunPeriod);
+          showToast('تم تحميل ملف WPS CSV');
+        } catch (err) { showToast(err.message); }
+      });
+
+      // TEMPORARY DB WIPE BUTTON (NO PASSWORD)
+      document.getElementById('btn-wipe-db')?.addEventListener('click', async () => {
+        try {
+          const res = await PrimeAPI.json('/api/admin/wipe-hr', { method: 'POST' });
+          await window.loadAllHRData();
+          showToast(res.message || 'تم مسح قاعدة البيانات بالكامل');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      window.loadAllHRData = async function () {
+        await Promise.all([loadEmployees(), loadAttendance(), loadLeaves(), loadLoans(), loadPayroll()]);
+      };
+
+      document.getElementById('btn-refresh-all')?.addEventListener('click', async () => {
+        await window.loadAllHRData();
+        showToast('تم تحديث جميع البيانات');
       });
     })();
   </script>
 
-  <!-- 7. API CLIENT & AUTHENTICATION -->
-  <script src="api.js"></script>
+  <!-- Authentication & RBAC Init -->
   <script>
     function applyRBAC() {
       document.querySelectorAll('[data-module]').forEach((el) => {
@@ -2596,7 +952,7 @@
         PrimeAPI.saveSession({ token: PrimeAPI.getToken(), ...session });
         document.getElementById('loginOverlay').style.display = 'none';
         applyRBAC();
-        if (typeof loadEmployees === 'function') await loadEmployees();
+        await window.loadAllHRData();
       } catch {
         document.getElementById('loginOverlay').style.display = 'flex';
       }
@@ -2613,7 +969,7 @@
         );
         document.getElementById('loginOverlay').style.display = 'none';
         applyRBAC();
-        if (typeof loadEmployees === 'function') await loadEmployees();
+        await window.loadAllHRData();
       } catch (err) {
         errBox.textContent = err.message;
         errBox.style.display = 'block';
@@ -2622,6 +978,5 @@
 
     initApp();
   </script>
-  
 </body>
 </html>
