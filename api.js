@@ -1,4 +1,4 @@
-const API_BASE = 'https://prime-api.<your-subdomain>.workers.dev';
+const API_BASE = 'https://prime-api.real-abo3abd.workers.dev/';
 
 const PrimeAPI = {
   getToken() {
