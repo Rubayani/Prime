@@ -1,71 +1,93 @@
-const API_BASE = 'https://prime-api.real-abo3abd.workers.dev';
+window.PrimeAPI = (() => {
+  const BASE_URL = 'https://prime-api.real-abo3abd.workers.dev';
+  const TOKEN_KEY = 'prime_hr_token';
+  const USER_KEY = 'prime_hr_user';
 
-const PrimeAPI = {
-  getToken() {
-    return localStorage.getItem('prime_token');
-  },
-  getUser() {
-    const raw = localStorage.getItem('prime_user');
-    return raw ? JSON.parse(raw) : null;
-  },
-  getPermissions() {
-    const raw = localStorage.getItem('prime_perms');
-    return raw ? JSON.parse(raw) : [];
-  },
-  can(moduleKey, action = 'can_view') {
-    const perm = this.getPermissions().find((p) => p.module_key === moduleKey);
-    return Boolean(perm && perm[action] === 1);
-  },
-  saveSession({ token, user, permissions }) {
-    localStorage.setItem('prime_token', token);
-    localStorage.setItem('prime_user', JSON.stringify(user));
-    localStorage.setItem('prime_perms', JSON.stringify(permissions || []));
-  },
-  logout() {
-    localStorage.removeItem('prime_token');
-    localStorage.removeItem('prime_user');
-    localStorage.removeItem('prime_perms');
-    location.reload();
-  },
-  async request(path, options = {}) {
+  function getToken() {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  function getUser() {
+    try {
+      return JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  }
+
+  function setSession(token, user) {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  }
+
+  function clearSession() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
+  function can(moduleKey, action = 'can_view') {
+    const user = getUser();
+    if (!user) return false;
+    if (user.role_key === 'admin') return true;
+    const perm = (user.permissions || []).find(p => p.module_key === moduleKey);
+    return Boolean(perm && perm[action]);
+  }
+
+  async function request(path, options = {}) {
+    const token = getToken();
     const headers = { ...(options.headers || {}) };
-    if (options.body && !(options.body instanceof FormData)) {
+    if (options.body && !headers['Content-Type']) {
       headers['Content-Type'] = 'application/json';
     }
-    const token = this.getToken();
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
 
-    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
-    if (res.status === 401) {
-      this.logout();
-      throw new Error('انتهت الجلسة، يرجى تسجيل الدخول مجدداً');
+    const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+
+    if (res.status === 401 && path !== '/api/auth/login') {
+      clearSession();
+      window.dispatchEvent(new Event('prime:unauthorized'));
+      throw new Error('انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً');
     }
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || `HTTP ${res.status}`);
-    }
+
     return res;
-  },
-  async json(path, options = {}) {
-    const res = await this.request(path, options);
-    return res.json();
-  },
-  async login(username, password) {
-    const data = await this.json('/api/auth/login', {
+  }
+
+  async function json(path, options = {}) {
+    const res = await request(path, options);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `خطأ من الخادم (${res.status})`);
+    }
+    return data;
+  }
+
+  async function login(username, password) {
+    const data = await json('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
-    this.saveSession(data);
-    return data;
-  },
-  async downloadWPS(runId, periodMonth) {
-    const res = await this.request(`/api/hr/payroll/runs/${runId}/export-wps`);
+    setSession(data.token, data.user);
+    return data.user;
+  }
+
+  async function download(path, filename) {
+    const res = await request(path);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'فشل تحميل الملف');
+    }
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `WPS-Payroll-${periodMonth}.csv`;
+    a.download = filename;
+    document.body.appendChild(a);
     a.click();
+    a.remove();
     URL.revokeObjectURL(url);
   }
-};
+
+  return { BASE_URL, getToken, getUser, setSession, clearSession, can, request, json, login, download };
+})();
