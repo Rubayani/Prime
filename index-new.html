@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برايم | نظام الموارد البشرية</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'prime-green': '#06402B',
+            'prime-green-dark': '#042B1D',
+            'prime-green-mid': '#0D5C3F',
+            'prime-green-soft': '#E6F2EC',
+            'prime-amber': '#FBBF24',
+            'prime-amber-hover': '#E5A910',
+            'prime-cream': '#FAF7F2',
+            'prime-cream-deep': '#F1ECE1',
+          },
+          fontFamily: {
+            'sans': ['IBM Plex Sans Arabic', 'Cairo', 'system-ui', 'sans-serif'],
+            'cairo': ['Cairo', 'IBM Plex Sans Arabic', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif; }
+    h1, h2, h3 { font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif; }
+  </style>
+</head>
+
+<body class="bg-prime-cream text-gray-900 antialiased">
+
+  <!-- ============================================================================
+       LOGIN OVERLAY
+       ============================================================================ -->
+  <div id="loginOverlay" class="fixed inset-0 bg-gradient-to-b from-prime-green to-prime-green-dark flex items-center justify-center z-[20000] p-4">
+    <form id="loginForm" class="bg-prime-cream border border-gray-300 border-t-4 border-t-prime-amber rounded-2xl w-full max-w-md p-7 shadow-2xl">
+      <div class="flex flex-col items-center text-center gap-2 pb-4 border-b border-gray-300 mb-4">
+        <div class="bg-prime-green p-3 rounded-xl border-b-4 border-prime-amber">
+          <svg width="56" height="60" viewBox="0 0 160 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M52 24C60 8 88 6 116 18C144 30 152 56 142 76C132 94 106 100 84 96C68 93 58 84 52 72C46 61 36 62 30 76C25 88 22 104 20 112C18 117 10 116 6 111C2 106 4 90 12 72C21 52 38 43 52 48C63 52 67 66 76 74C86 82 110 81 119 68C127 56 118 40 96 32C78 26 60 28 50 35C48 31 49 27 52 24Z" fill="#FAF7F2"/>
+            <path d="M72 56H116L110 71C108 75 103 77 94 77C85 77 80 75 78 71L72 56Z" fill="#FBBF24"/>
+            <circle cx="80" cy="108" r="8" fill="#FBBF24"/>
+            <circle cx="106" cy="108" r="8" fill="#FBBF24"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-extrabold text-prime-green-dark">برايم | نظام الموارد البشرية</h2>
+        <p class="text-xs text-gray-600 font-semibold">يرجى تسجيل الدخول للوصول إلى المنصة السحابية</p>
+      </div>
+
+      <div id="loginError" class="hidden bg-red-50 text-red-700 border border-red-200 p-3 rounded-lg text-sm font-bold mb-4"></div>
+
+      <div class="mb-4">
+        <label class="block text-sm font-bold text-prime-green-dark mb-1" for="loginUser">اسم المستخدم</label>
+        <input id="loginUser" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green focus:border-prime-green" required autocomplete="username" placeholder="admin" />
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-sm font-bold text-prime-green-dark mb-1" for="loginPass">كلمة المرور</label>
+        <input id="loginPass" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green focus:border-prime-green" required autocomplete="current-password" placeholder="••••••••••••" />
+      </div>
+
+      <button type="submit" class="w-full bg-prime-green text-white py-3 rounded-lg font-extrabold text-sm hover:bg-prime-green-mid transition shadow-lg">تسجيل الدخول</button>
+    </form>
+  </div>
+
+  <!-- ============================================================================
+       MAIN APP CONTAINER
+       ============================================================================ -->
+  <div class="min-h-screen flex flex-col">
+    
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden flex items-center justify-between h-14 bg-prime-green text-prime-cream px-4 border-b-2 border-prime-amber shadow-lg sticky top-0 z-50">
+      <div class="flex items-center gap-3">
+        <svg width="32" height="34" viewBox="0 0 160 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M52 24C60 8 88 6 116 18C144 30 152 56 142 76C132 94 106 100 84 96C68 93 58 84 52 72C46 61 36 62 30 76C25 88 22 104 20 112C18 117 10 116 6 111C2 106 4 90 12 72C21 52 38 43 52 48C63 52 67 66 76 74C86 82 110 81 119 68C127 56 118 40 96 32C78 26 60 28 50 35C48 31 49 27 52 24Z" fill="#FAF7F2"/>
+          <path d="M72 56H116L110 71C108 75 103 77 94 77C85 77 80 75 78 71L72 56Z" fill="#FBBF24"/>
+          <circle cx="80" cy="108" r="8" fill="#FBBF24"/>
+          <circle cx="106" cy="108" r="8" fill="#FBBF24"/>
+        </svg>
+        <div>
+          <div class="text-sm font-extrabold leading-tight">برايم</div>
+          <div class="text-[10.5px] text-prime-amber font-bold">نظام الموارد البشرية</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" class="bg-prime-amber text-prime-green-dark px-3 py-1.5 rounded-lg text-xs font-extrabold" id="btn-mobile-refresh">مزامنة</button>
+        <button type="button" class="w-10 h-10 rounded-lg border border-white/30 bg-prime-green-dark/50 text-prime-cream flex items-center justify-center text-xl" id="btn-open-drawer">☰</button>
+      </div>
+    </header>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div id="drawer-backdrop" class="hidden lg:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[900]"></div>
+
+    <div class="flex flex-1">
+      <!-- Sidebar -->
+      <aside id="app-sidebar" class="w-64 bg-prime-green text-prime-cream flex flex-col justify-between border-l border-prime-green-dark overflow-y-auto z-[1000] lg:translate-x-0 fixed lg:static top-0 bottom-0 right-0 transition-transform duration-300 translate-x-full lg:flex-shrink-0 shadow-2xl lg:shadow-none">
+        <div>
+          <!-- Brand Box -->
+          <div class="p-4 flex flex-col items-center gap-1 border-b-2 border-prime-amber bg-prime-green-dark/50 relative">
+            <button type="button" class="lg:hidden absolute top-2.5 left-2.5 w-8 h-8 rounded-lg border border-white/30 bg-prime-green-dark/60 flex items-center justify-center text-lg" id="btn-close-drawer">×</button>
+            
+            <svg width="72" height="78" viewBox="0 0 160 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M52 24C60 8 88 6 116 18C144 30 152 56 142 76C132 94 106 100 84 96C68 93 58 84 52 72C46 61 36 62 30 76C25 88 22 104 20 112C18 117 10 116 6 111C2 106 4 90 12 72C21 52 38 43 52 48C63 52 67 66 76 74C86 82 110 81 119 68C127 56 118 40 96 32C78 26 60 28 50 35C48 31 49 27 52 24Z" fill="#FAF7F2"/>
+              <path d="M72 56H116L110 71C108 75 103 77 94 77C85 77 80 75 78 71L72 56Z" fill="#FBBF24"/>
+              <circle cx="80" cy="108" r="8" fill="#FBBF24"/>
+              <circle cx="106" cy="108" r="8" fill="#FBBF24"/>
+            </svg>
+            <div class="text-sm font-extrabold text-prime-cream">نظام الموارد البشرية</div>
+            <div id="currentUserName" class="text-[11px] font-bold text-prime-amber bg-prime-green-dark/80 px-3 py-0.5 rounded-full mt-0.5">—</div>
+          </div>
+
+          <!-- Navigation -->
+          <nav class="flex flex-col p-2.5 gap-1">
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition bg-prime-cream text-prime-green shadow-md" data-nav="view-dashboard">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="#FBBF24" stroke="#042B1D" stroke-width="1.6"/></svg>
+              <span>لوحة التحكم</span>
+            </button>
+            
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition" data-nav="view-employees">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" fill="#FBBF24"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="currentColor"/></svg>
+              <span>الموظفون والعقود</span>
+            </button>
+            
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition" data-nav="view-documents">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="currentColor"/><rect x="2" y="5" width="20" height="3.5" fill="#FBBF24"/></svg>
+              <span>الوثائق وتنبيهات الانتهاء</span>
+            </button>
+            
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition" data-nav="view-attendance">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="#FBBF24" stroke-width="2"/></svg>
+              <span>الحضور والعمل الإضافي</span>
+            </button>
+            
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition" data-nav="view-leaves">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" fill="currentColor"/><rect x="3" y="4" width="18" height="4.5" fill="#FBBF24"/></svg>
+              <span>إدارة الإجازات</span>
+            </button>
+            
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition" data-nav="view-loans">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor"/><circle cx="12" cy="12" r="3" fill="#FBBF24"/></svg>
+              <span>السلف والقروض</span>
+            </button>
+            
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition" data-nav="view-payroll">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" fill="currentColor"/><rect x="15" y="10.5" width="6" height="4" rx="1" fill="#FBBF24"/></svg>
+              <span>مسير الرواتب و WPS</span>
+            </button>
+            
+            <button type="button" class="nav-btn flex items-center gap-3 w-full rounded-xl text-right px-3 py-2.5 text-sm font-bold text-gray-200 hover:bg-white/10 transition" data-nav="view-settings">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.5" stroke="#FBBF24" stroke-width="2.2"/></svg>
+              <span>الإعدادات</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3 flex flex-col gap-2 border-t border-white/20">
+          <div id="save-status" class="text-center text-[11px] font-bold text-green-200 min-h-[18px]">متصل بقاعدة البيانات السحابية</div>
+          <button type="button" id="btn-sb-refresh" class="w-full bg-prime-amber text-prime-green-dark py-2 rounded-lg font-extrabold text-sm hover:bg-prime-amber-hover transition">مزامنة البيانات</button>
+          <button type="button" id="btn-sb-exit" class="w-full bg-red-600 text-white py-2 rounded-lg font-extrabold text-sm hover:bg-red-700 transition">تسجيل الخروج</button>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="flex-1 overflow-y-auto bg-prime-cream">
+        
+        <!-- VIEW 1: Dashboard -->
+        <section id="view-dashboard" class="view-screen p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">لوحة التحكم</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">نظام الموارد البشرية — برايم • 2026/12/12</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" class="bg-prime-amber text-prime-green-dark px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-amber-hover transition shadow">📥 استيراد من إكسل</button>
+              <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">+ إضافة موظف</button>
+              <button type="button" id="btn-dash-refresh" class="bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">تحديث</button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl p-4 shadow hover:shadow-lg transition">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 bg-prime-green-soft text-prime-green rounded-lg flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+                </div>
+                <span class="text-xs font-bold text-gray-600">إجمالي الموظفين</span>
+              </div>
+              <div id="dash-kpi-total" class="text-3xl font-extrabold text-prime-green-dark text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold">جميع الموظفين المسجلين</div>
+            </div>
+
+            <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl p-4 shadow hover:shadow-lg transition">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 bg-prime-green-soft text-prime-green rounded-lg flex items-center justify-center">✓</div>
+                <span class="text-xs font-bold text-gray-600">على رأس العمل</span>
+              </div>
+              <div id="dash-kpi-active" class="text-3xl font-extrabold text-green-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold">موظف نشط</div>
+            </div>
+
+            <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl p-4 shadow hover:shadow-lg transition">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 bg-prime-green-soft text-prime-green rounded-lg flex items-center justify-center">₨</div>
+                <span class="text-xs font-bold text-gray-600">الرواتب الشهرية</span>
+              </div>
+              <div id="dash-kpi-salaries" class="text-3xl font-extrabold text-prime-green-dark text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold">إجمالي رواتب العاملين (ر.س)</div>
+            </div>
+
+            <div class="bg-white border border-gray-300 border-t-4 border-t-amber-500 rounded-xl p-4 shadow hover:shadow-lg transition">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 bg-amber-100 text-amber-700 rounded-lg flex items-center justify-center">📋</div>
+                <span class="text-xs font-bold text-gray-600">إجازات قيد المراجعة</span>
+              </div>
+              <div id="dash-kpi-leaves" class="text-3xl font-extrabold text-amber-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold">بانتظار اعتماد الإدارة</div>
+            </div>
+
+            <div class="bg-white border border-gray-300 border-t-4 border-t-red-500 rounded-xl p-4 shadow hover:shadow-lg transition">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 bg-red-100 text-red-600 rounded-lg flex items-center justify-center">🔔</div>
+                <span class="text-xs font-bold text-gray-600">وثائق وعقود تنبيه</span>
+              </div>
+              <div id="dash-kpi-alerts" class="text-3xl font-extrabold text-red-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold">تنتهي خلال 60 يوماً</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: Employees -->
+        <section id="view-employees" class="view-screen hidden p-6 space-y-4" data-filter-scope="tbody-employees">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">الموظفون والعقود</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">إدارة ملفات الموظفين السعوديين والمقيمين والعقود والبدلات</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" class="bg-prime-amber text-prime-green-dark px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-amber-hover transition shadow">📥 استيراد من إكسل</button>
+              <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">+ إضافة موظف جديد</button>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex-1 min-w-[220px] relative">
+              <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="js-search w-full pr-10 pl-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green focus:border-prime-green" placeholder="ابحث بالاسم أو الرقم الوظيفي..." />
+            </div>
+            <select class="js-filter min-w-[145px] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green" data-col="3">
+              <option value="">كل الجنسيات</option>
+              <option value="سعودي">سعودي</option>
+              <option value="مقيم">مقيم</option>
+            </select>
+            <select class="js-filter min-w-[145px] px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green" data-col="8">
+              <option value="">كل الحالات</option>
+              <option value="على رأس العمل">على رأس العمل</option>
+              <option value="موقوف">موقوف</option>
+            </select>
+            <button type="button" class="js-clear-filters bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">مسح الفلاتر</button>
+          </div>
+
+          <!-- Table -->
+          <div class="bg-white border border-gray-300 rounded-xl overflow-hidden shadow">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead class="bg-prime-green text-prime-cream border-b-2 border-prime-amber">
+                  <tr>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الرقم</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">اسم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الهوية / الإقامة</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الجنسية</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">المسمى الوظيفي</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">نوع العقد</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">نهاية العقد</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">إجمالي الراتب</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-employees" class="text-center">
+                  <tr><td colspan="9" class="text-center py-8 text-gray-500">لا يوجد موظفون مسجلون في قاعدة البيانات حالياً</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: Documents & Expiry Alerts -->
+        <section id="view-documents" class="view-screen hidden p-6 space-y-4" data-filter-scope="tbody-documents">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">الوثائق وتنبيهات الانتهاء</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">متابعة الهويات الوطنية والإقامات والجوازات والتأمين الطبي</p>
+            </div>
+            <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">+ إضافة وثيقة</button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex-1 min-w-[220px] relative">
+              <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="js-search w-full pr-10 pl-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green" placeholder="ابحث باسم الموظف أو رقم الوثيقة..." />
+            </div>
+            <select class="js-filter min-w-[145px] px-3 py-2 border border-gray-300 rounded-lg" data-col="2">
+              <option value="">كل أنواع الوثائق</option>
+              <option value="هوية وطنية">هوية وطنية</option>
+              <option value="إقامة">إقامة</option>
+              <option value="جواز سفر">جواز سفر</option>
+              <option value="تأمين طبي">تأمين طبي</option>
+              <option value="رخصة عمل">رخصة عمل</option>
+            </select>
+            <button type="button" class="js-clear-filters bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">مسح الفلاتر</button>
+          </div>
+
+          <div class="bg-white border border-gray-300 rounded-xl overflow-hidden shadow">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead class="bg-prime-green text-prime-cream border-b-2 border-prime-amber">
+                  <tr>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">رقم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">اسم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">نوع الوثيقة</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">رقم الوثيقة</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">تاريخ الانتهاء</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">المتبقي</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-documents" class="text-center">
+                  <tr><td colspan="7" class="text-center py-8 text-gray-500">لا توجد وثائق مسجلة حالياً</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: Attendance & Overtime -->
+        <section id="view-attendance" class="view-screen hidden p-6 space-y-4" data-filter-scope="tbody-attendance">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">الحضور والعمل الإضافي</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">تسجيل الحضور اليومي وساعات العمل الإضافي والغياب</p>
+            </div>
+            <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">+ تسجيل حضور / إضافي</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">سجلات الحضور</div>
+              <div id="kpi-att-present" class="text-3xl font-extrabold text-green-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">أيام حضور مسجلة</div>
+            </div>
+            <div class="bg-white border border-gray-300 border-t-4 border-t-amber-500 rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">إجمالي ساعات الإضافي</div>
+              <div id="kpi-att-ot" class="text-3xl font-extrabold text-amber-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">تُحتسب بـ 1.5 ساعة</div>
+            </div>
+            <div class="bg-white border border-gray-300 border-t-4 border-t-red-500 rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">غياب بدون عذر</div>
+              <div id="kpi-att-absent" class="text-3xl font-extrabold text-red-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">يُخصم تلقائياً بالمسير</div>
+            </div>
+            <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">إجمالي السجلات</div>
+              <div id="kpi-att-total" class="text-3xl font-extrabold text-prime-green-dark text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">في قاعدة البيانات</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex-1 min-w-[220px] relative">
+              <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="js-search w-full pr-10 pl-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green" placeholder="ابحث باسم الموظف أو التاريخ..." />
+            </div>
+            <select class="js-filter min-w-[145px] px-3 py-2 border border-gray-300 rounded-lg" data-col="7">
+              <option value="">كل الحالات</option>
+              <option value="حاضر">حاضر</option>
+              <option value="متأخر">متأخر</option>
+              <option value="غائب">غائب</option>
+            </select>
+            <button type="button" class="js-clear-filters bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">مسح الفلاتر</button>
+          </div>
+
+          <div class="bg-white border border-gray-300 rounded-xl overflow-hidden shadow">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead class="bg-prime-green text-prime-cream border-b-2 border-prime-amber">
+                  <tr>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">التاريخ</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الرقم</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">اسم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الحضور</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الانصراف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">التأخير (د)</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">ساعات الإضافي</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-attendance" class="text-center">
+                  <tr><td colspan="8" class="text-center py-8 text-gray-500">لا توجد سجلات حضور مسجلة حالياً</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: Leaves Management -->
+        <section id="view-leaves" class="view-screen hidden p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">إدارة الإجازات</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">إدارة طلبات الإجازات واعتمادها أو رفضها</p>
+            </div>
+            <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">+ طلب إجازة جديد</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">إجمالي الطلبات</div>
+              <div id="kpi-total-leaves" class="text-3xl font-extrabold text-prime-green-dark text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">جميع طلبات الإجازة</div>
+            </div>
+            <div class="bg-white border border-gray-300 border-t-4 border-t-amber-500 rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">قيد المراجعة</div>
+              <div id="kpi-pending-leaves" class="text-3xl font-extrabold text-amber-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">بانتظار اعتماد الإدارة</div>
+            </div>
+            <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">إجازات معتمدة</div>
+              <div id="kpi-approved-leaves" class="text-3xl font-extrabold text-green-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">تمت الموافقة عليها</div>
+            </div>
+            <div class="bg-white border border-gray-300 border-t-4 border-t-red-500 rounded-xl p-4 shadow">
+              <div class="text-xs font-bold text-gray-600 mb-1">طلبات مرفوضة</div>
+              <div id="kpi-rejected-leaves" class="text-3xl font-extrabold text-red-600 text-center my-2">0</div>
+              <div class="text-[11px] text-gray-500 font-semibold text-center">مرفوضة من الإدارة</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-gray-300 rounded-xl overflow-hidden shadow">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead class="bg-prime-green text-prime-cream border-b-2 border-prime-amber">
+                  <tr>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">رقم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">اسم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">نوع الإجازة</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">من تاريخ</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">إلى تاريخ</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">المدة</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الحالة</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الإجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-leaves" class="text-center">
+                  <tr><td colspan="8" class="text-center py-8 text-gray-500">لا توجد طلبات إجازة مسجلة حالياً</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: Loans -->
+        <section id="view-loans" class="view-screen hidden p-6 space-y-4" data-filter-scope="tbody-loans">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">السلف والقروض</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">تسجيل سلف الموظفين وجدولة الأقساط الشهرية</p>
+            </div>
+            <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">+ إضافة سلفة جديدة</button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex-1 min-w-[220px] relative">
+              <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="js-search w-full pr-10 pl-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green" placeholder="ابحث باسم الموظف أو الرقم..." />
+            </div>
+            <button type="button" class="js-clear-filters bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">مسح البحث</button>
+          </div>
+
+          <div class="bg-white border border-gray-300 rounded-xl overflow-hidden shadow">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead class="bg-prime-green text-prime-cream border-b-2 border-prime-amber">
+                  <tr>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الرقم</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">اسم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">إجمالي السلفة</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">القسط الشهري</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الرصيد المتبقي</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">شهر البداية</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-loans" class="text-center">
+                  <tr><td colspan="7" class="text-center py-8 text-gray-500">لا توجد سلف مسجلة حالياً</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: Payroll & WPS -->
+        <section id="view-payroll" class="view-screen hidden p-6 space-y-4" data-filter-scope="tbody-payroll">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">مسير الرواتب وحماية الأجور (WPS)</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">احتساب مسير الرواتب الشهري والتأمينات الاجتماعية</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="payroll-run-select" class="px-3 py-2 border border-gray-300 rounded-lg" title="اختر مسير شهر سابق"></select>
+              <input id="payroll-month-input" type="month" class="px-3 py-2 border border-gray-300 rounded-lg" value="2026-12" />
+              <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">احتساب مسير الشهر</button>
+              <button type="button" class="bg-prime-amber text-prime-green-dark px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-amber-hover transition shadow">اعتماد المسير</button>
+              <button type="button" class="bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">تصدير WPS CSV</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex-1 min-w-[220px] relative">
+              <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" class="js-search w-full pr-10 pl-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-prime-green" placeholder="ابحث باسم الموظف أو الرقم..." />
+            </div>
+            <button type="button" class="js-clear-filters bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">مسح البحث</button>
+          </div>
+
+          <div class="bg-white border border-gray-300 rounded-xl overflow-hidden shadow">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-sm">
+                <thead class="bg-prime-green text-prime-cream border-b-2 border-prime-amber">
+                  <tr>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الرقم</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">اسم الموظف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الأساسي</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">السكن</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">النقل</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">الإضافي</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">حسم GOSI</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">غياب وسلف</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">صافي الراتب (ر.س)</th>
+                    <th class="px-4 py-3 font-bold text-xs text-center whitespace-nowrap">قسيمة الراتب</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-payroll" class="text-center">
+                  <tr><td colspan="10" class="text-center py-8 text-gray-500">اختر الشهر واضغط "احتساب مسير الشهر"</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: EOSB Calculator -->
+        <section id="view-eosb" class="view-screen hidden p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">مكافأة نهاية الخدمة</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">احتساب مستحقات نهاية الخدمة وفق نظام العمل السعودي</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white border border-gray-300 rounded-xl p-5 shadow">
+              <div class="flex items-center gap-2 pb-3 border-b border-gray-200 mb-4">
+                <div class="w-1 h-4 bg-prime-amber rounded-full"></div>
+                <h2 class="text-base font-extrabold text-prime-green-dark">بيانات الخدمة والراتب</h2>
+              </div>
+              
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-bold text-prime-green-dark mb-1">اختيار موظف مسجل (اختياري)</label>
+                  <select id="eosb-emp-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    <option value="">— إدخال يدوي —</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-bold text-prime-green-dark mb-1">سبب انتهاء العلاقة</label>
+                    <select id="eosb-reason" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                      <option value="termination">انتهاء العقد / إنهاء (مادة 84)</option>
+                      <option value="resignation">استقالة العامل (مادة 85)</option>
+                      <option value="article80">فصل بموجب المادة 80</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-prime-green-dark mb-1">الراتب الشامل (ر.س)</label>
+                    <input id="eosb-salary" type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg" value="10000" min="0" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-bold text-prime-green-dark mb-1">تاريخ بداية الخدمة</label>
+                    <input id="eosb-start" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg" value="2021-01-01" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-prime-green-dark mb-1">تاريخ نهاية الخدمة</label>
+                    <input id="eosb-end" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg" value="2026-12-12" />
+                  </div>
+                </div>
+
+                <button type="button" id="btn-calc-eosb" class="w-full bg-prime-green text-white py-3 rounded-lg font-extrabold text-sm hover:bg-prime-green-mid transition shadow">احتساب مكافأة نهاية الخدمة</button>
+              </div>
+            </div>
+
+            <div class="bg-white border border-gray-300 rounded-xl p-5 shadow">
+              <div class="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-1 h-4 bg-prime-amber rounded-full"></div>
+                  <h2 class="text-base font-extrabold text-prime-green-dark">نتيجة الاحتساب</h2>
+                </div>
+                <span id="eosb-years-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">0 سنة</span>
+              </div>
+              
+              <div id="eosb-result-box" class="space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b border-dashed border-gray-200">
+                  <span class="text-sm text-gray-600 font-semibold">مدة الخدمة الفعلية</span>
+                  <span id="eosb-res-duration" class="text-sm text-prime-green-dark font-bold">—</span>
+                </div>
+                <div class="flex justify-between items-center pb-2 border-b border-dashed border-gray-200">
+                  <span class="text-sm text-gray-600 font-semibold">مكافأة أول 5 سنوات</span>
+                  <span id="eosb-res-first5" class="text-sm text-prime-green-dark font-bold">0.00 ر.س</span>
+                </div>
+                <div class="flex justify-between items-center pb-2 border-b border-dashed border-gray-200">
+                  <span class="text-sm text-gray-600 font-semibold">مكافأة ما زاد عن 5 سنوات</span>
+                  <span id="eosb-res-after5" class="text-sm text-prime-green-dark font-bold">0.00 ر.س</span>
+                </div>
+                <div class="flex justify-between items-center pb-2 border-b border-dashed border-gray-200">
+                  <span class="text-sm text-gray-600 font-semibold">نسبة الاستحقاق</span>
+                  <span id="eosb-res-ratio" class="text-sm text-prime-green-dark font-bold">100%</span>
+                </div>
+                <div class="flex justify-between items-center pt-2">
+                  <span class="text-base text-prime-green-dark font-bold">صافي المكافأة المستحقة</span>
+                  <span id="eosb-res-total" class="text-xl text-green-600 font-extrabold">0.00 ر.س</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 9: Settings -->
+        <section id="view-settings" class="view-screen hidden p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="w-1.5 h-7 bg-prime-green rounded-full relative">
+                  <div class="absolute bottom-0 left-0 w-1.5 h-2 bg-prime-amber rounded-full"></div>
+                </div>
+                <h1 class="text-2xl font-extrabold text-prime-green-dark">الإعدادات والصلاحيات</h1>
+              </div>
+              <p class="text-sm text-gray-600 font-semibold mr-5 mt-1">إعدادات المنشأة وسياسات التأمينات الاجتماعية</p>
+            </div>
+            <button type="button" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition shadow">حفظ الإعدادات</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white border border-gray-300 rounded-xl p-5 shadow">
+              <div class="flex items-center gap-2 pb-3 border-b border-gray-200 mb-4">
+                <div class="w-1 h-4 bg-prime-amber rounded-full"></div>
+                <h2 class="text-base font-extrabold text-prime-green-dark">بيانات المنشأة والدوام</h2>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-bold text-prime-green-dark mb-1">اسم المنشأة</label>
+                  <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg" value="شركة برايم للتجارة" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-prime-green-dark mb-1">الرقم الموحد / السجل</label>
+                  <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg" value="7019482310" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-prime-green-dark mb-1">بداية الدوام</label>
+                  <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg" value="08:00 ص" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-prime-green-dark mb-1">نهاية الدوام</label>
+                  <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg" value="04:00 م" />
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-gray-300 rounded-xl p-5 shadow">
+              <div class="flex items-center gap-2 pb-3 border-b border-gray-200 mb-4">
+                <div class="w-1 h-4 bg-prime-amber rounded-full"></div>
+                <h2 class="text-base font-extrabold text-prime-green-dark">السياسات والتنبيهات</h2>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 bg-prime-cream border border-gray-300 rounded-lg">
+                  <div>
+                    <div class="text-sm font-bold text-prime-green-dark">استقطاع التأمينات الاجتماعية (GOSI)</div>
+                    <div class="text-xs text-gray-600 mt-0.5">احتساب 9.75% تلقائياً للموظف السعودي</div>
+                  </div>
+                  <input type="checkbox" class="w-11 h-6 accent-prime-green" checked />
+                </div>
+                <div class="flex items-center justify-between p-3 bg-prime-cream border border-gray-300 rounded-lg">
+                  <div>
+                    <div class="text-sm font-bold text-prime-green-dark">تنبيهات انتهاء العقود والإقامات</div>
+                    <div class="text-xs text-gray-600 mt-0.5">إرسال تنبيه عاجل قبل 60 يوماً</div>
+                  </div>
+                  <input type="checkbox" class="w-11 h-6 accent-prime-green" checked />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-red-50 border border-red-300 border-t-4 border-t-red-600 rounded-xl p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-1 h-4 bg-red-600 rounded-full"></div>
+              <h2 class="text-base font-extrabold text-red-700">مسح بيانات قاعدة البيانات (وضع الاختبار)</h2>
+            </div>
+            <p class="text-sm text-red-800 font-semibold mb-4">
+              يقوم هذا الزر بمسح جميع سجلات الموظفين والعقود والوثائق والحضور والإجازات والسلف من قاعدة البيانات السحابية فوراً لأغراض الاختبار.
+            </p>
+            <button type="button" id="btn-wipe-db" class="bg-red-600 text-white px-5 py-2.5 rounded-lg font-extrabold text-sm hover:bg-red-700 transition shadow">مسح جميع البيانات الآن (Wipe Database)</button>
+          </div>
+        </section>
+        
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="prime-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[10000] p-4">
+    <div class="bg-white border border-gray-300 border-t-4 border-t-prime-green rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 bg-prime-cream border-b border-gray-300 flex items-center justify-between">
+        <div id="prime-modal-title" class="text-base font-extrabold text-prime-green-dark flex items-center gap-2">
+          <div class="w-1 h-4 bg-prime-amber rounded-full"></div>
+          <span>إجراء</span>
+        </div>
+        <button type="button" id="prime-modal-close" class="w-8 h-8 rounded-lg hover:bg-red-100 hover:text-red-600 flex items-center justify-center text-2xl text-gray-500">×</button>
+      </div>
+      <div id="prime-modal-body" class="px-5 py-4 space-y-3"></div>
+      <div id="prime-modal-foot" class="px-5 py-3 bg-prime-cream border-t border-gray-300 flex justify-end gap-2">
+        <button type="button" id="prime-modal-cancel" class="bg-white text-prime-green-dark border border-gray-300 px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-cream-deep transition">إلغاء</button>
+        <button type="button" id="prime-modal-confirm" class="bg-prime-green text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-prime-green-mid transition">حفظ وتأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="prime-toast" class="hidden fixed bottom-5 left-5 max-w-sm bg-prime-green-dark text-prime-cream border-r-4 border-prime-amber px-4 py-3 rounded-lg font-bold text-sm shadow-2xl z-[11000] opacity-0 transition-opacity duration-200"></div>
+
+  <!-- Scripts -->
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
