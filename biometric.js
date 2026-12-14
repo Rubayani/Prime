@@ -54,24 +54,27 @@ function showUnmappedAlert(unmapped, employees) {
 // Render daily attendance summary
 function renderBiometricDaily(daily) {
   const tbody = document.getElementById('tbody-bio-daily');
-  
+
   if (!daily || daily.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-state-cell">لا توجد بيانات حضور لهذا اليوم</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state-cell">لا توجد بيانات حضور لهذا اليوم</td></tr>';
     return;
   }
-  
+
   tbody.innerHTML = daily.map(row => {
-    const statusBadge = row.status === 'present' ? 'b-green' : 
-                       row.status === 'late' ? 'b-amber' : 
+    const statusBadge = row.status === 'present' ? 'b-green' :
+                       row.status === 'late' ? 'b-amber' :
                        row.status === 'missing_out' ? 'b-amber' : 'b-red';
     const statusText = row.status === 'present' ? 'حاضر' :
                       row.status === 'late' ? 'متأخر' :
                       row.status === 'missing_out' ? 'ناقص خروج' : 'غائب';
-    
+
+    const bioNameDisplay = row.bio_name ? row.bio_name : '<span style="color:#999;">لم يتم المزامنة</span>';
+
     return `
       <tr>
         <td class="td-bold">${row.emp_code || '—'}</td>
         <td>${row.full_name_ar || '—'}</td>
+        <td style="color:var(--prime-muted); font-size:11.5px;">${bioNameDisplay}</td>
         <td>${row.check_in || '—'}</td>
         <td>${row.check_out || '—'}</td>
         <td>${row.late_minutes || 0}</td>
@@ -85,23 +88,24 @@ function renderBiometricDaily(daily) {
 // Render raw punches
 function renderBiometricPunches(punches) {
   const tbody = document.getElementById('tbody-bio-punches');
-  
+
   if (!punches || punches.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="empty-state-cell">لا توجد بصمات مسجلة</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state-cell">لا توجد بصمات مسجلة</td></tr>';
     return;
   }
-  
+
   tbody.innerHTML = punches.map(p => {
     const time = new Date(p.punch_time).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-    const punchType = p.punch_state === 0 ? 'دخول' : 
+    const punchType = p.punch_state === 0 ? 'دخول' :
                      p.punch_state === 1 ? 'خروج' : 'تلقائي';
-    const typeBadge = p.punch_state === 0 ? 'b-green' : 
+    const typeBadge = p.punch_state === 0 ? 'b-green' :
                      p.punch_state === 1 ? 'b-red' : 'b-gray';
-    
+
     return `
       <tr>
         <td>${time}</td>
         <td class="td-bold">${p.zkteco_emp_code}</td>
+        <td style="color:var(--prime-muted); font-size:11.5px;">${p.bio_name || '—'}</td>
         <td>${p.full_name_ar || '<span style="color:#C8332B;">غير مربوط</span>'}</td>
         <td><span class="badge ${typeBadge}">${punchType}</span></td>
         <td>${p.terminal_alias || '—'}</td>
