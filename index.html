@@ -1866,13 +1866,14 @@
                   <tr>
                     <th>الوقت</th>
                     <th>كود البصمة</th>
+                    <th>اسم البصمة</th>
                     <th>الموظف</th>
                     <th>النوع</th>
                     <th>الجهاز</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-bio-punches">
-                  <tr><td colspan="5" class="empty-state-cell">لا توجد بصمات مسجلة</td></tr>
+                  <tr><td colspan="6" class="empty-state-cell">لا توجد بصمات مسجلة</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2713,6 +2714,171 @@
             </tr>
           `;
         }).join('');
+      }
+
+      // ----------------------------------------------------------------------
+      // D2. BIOMETRIC ATTENDANCE (ZKTeco Integration)
+      // ----------------------------------------------------------------------
+      let biometricState = {
+        date: new Date().toISOString().slice(0, 10),
+        dailyAttendance: [],
+        rawPunches: [],
+        unmappedIds: []
+      };
+
+      async function loadBiometricData(date) {
+        try {
+          const data = await PrimeAPI.json(`/api/attendance?date=${date}`);
+          biometricState.dailyAttendance = Array.isArray(data.daily) ? data.daily : [];
+          biometricState.rawPunches = Array.isArray(data.punches) ? data.punches : [];
+          biometricState.unmappedIds = Array.isArray(data.unmapped) ? data.unmapped.map(u => u.zkteco_emp_code) : [];
+          biometricState.date = date;
+          renderBiometric();
+        } catch (err) {
+          showToast('فشل تحميل بيانات البصمة: ' + err.message);
+        }
+      }
+
+      function renderBiometric() {
+        const present = biometricState.dailyAttendance.filter((a) => a.status === 'present').length;
+        const late = biometricState.dailyAttendance.filter((a) => a.status === 'late').length;
+        const missingOut = biometricState.dailyAttendance.filter((a) => !a.check_out).length;
+
+        document.getElementById('kpi-bio-daily').textContent = biometricState.dailyAttendance.length;
+        document.getElementById('kpi-bio-punches').textContent = biometricState.rawPunches.length;
+        document.getElementById('kpi-bio-unmapped').textContent = biometricState.unmappedIds.length;
+        document.getElementById('kpi-bio-sync').textContent = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+
+        // Unmapped IDs Alert
+        const unmappedAlert = document.getElementById('unmapped-alert');
+        const unmappedList = document.getElementById('unmapped-list');
+        if (biometricState.unmappedIds.length) {
+          unmappedAlert.style.display = 'block';
+          unmappedList.innerHTML = biometricState.unmappedIds.map((uid) =>
+            `<button type="button" class="btn btn-sm btn-outline js-map-id" data-zk-id="${esc(uid)}" style="border-color:#FBBF24;color:#B47800;">كود ${esc(uid)}</button>`
+          ).join('');
+        } else {
+          unmappedAlert.style.display = 'none';
+        }
+
+        // Daily Attendance Summary Table
+        const tbodyDaily = document.getElementById('tbody-bio-daily');
+        if (!biometricState.dailyAttendance.length) {
+          tbodyDaily.innerHTML = '<tr><td colspan="7" class="empty-state-cell">لا توجد بيانات حضور لهذا اليوم</td></tr>';
+        } else {
+          const stMap = {
+            present: ['حاضر', 'b-green'],
+            late: ['متأخر', 'b-amber'],
+            absent: ['غائب', 'b-red']
+          };
+
+          tbodyDaily.innerHTML = biometricState.dailyAttendance.map((a) => {
+            const [lbl, cls] = stMap[a.status] || ['—', 'b-gray'];
+            return `
+              <tr>
+                <td class="td-bold">${esc(a.emp_code || '—')}</td>
+                <td class="td-bold">${esc(a.full_name_ar || '—')}</td>
+                <td>${esc(a.check_in || '—')}</td>
+                <td>${esc(a.check_out || '—')}</td>
+                <td>${Number(a.late_minutes || 0)}</td>
+                <td>${Number(a.overtime_minutes || 0)}</td>
+                <td><span class="badge ${cls}">${esc(lbl)}</span></td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Raw Punches Table
+        const tbodyPunches = document.getElementById('tbody-bio-punches');
+        if (!biometricState.rawPunches.length) {
+          tbodyPunches.innerHTML = '<tr><td colspan="6" class="empty-state-cell">لا توجد بصمات مسجلة</td></tr>';
+        } else {
+          tbodyPunches.innerHTML = biometricState.rawPunches.map((p) => {
+            const typeMap = { 0: 'دخول', 1: 'خروج' };
+            const empDisplay = p.emp_code && p.full_name_ar
+              ? `${esc(p.emp_code)} - ${esc(p.full_name_ar)}`
+              : (p.employee_id ? `موظف #${p.employee_id}` : '❌ غير مربوط');
+            const punchTypeLabel = typeMap[p.punch_state] || 'غير محدد';
+            const punchTypeClass = p.punch_state === 0 ? 'b-green' : p.punch_state === 1 ? 'b-amber' : 'b-gray';
+            return `
+              <tr>
+                <td>${esc(p.punch_time || '—')}</td>
+                <td class="td-bold">${esc(p.zkteco_emp_code || '—')}</td>
+                <td>${esc(p.bio_name || '—')}</td>
+                <td>${empDisplay}</td>
+                <td><span class="badge ${punchTypeClass}">${punchTypeLabel}</span></td>
+                <td style="font-size:10px;color:#5A6E63;">${esc(p.terminal_alias || '—')}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // Event: Refresh Biometric Data
+      document.getElementById('btn-refresh-biometric')?.addEventListener('click', () => {
+        const dateInput = document.getElementById('biometric-date');
+        loadBiometricData(dateInput.value || biometricState.date);
+      });
+
+      // Event: Date Change
+      document.getElementById('biometric-date')?.addEventListener('change', (e) => {
+        loadBiometricData(e.target.value);
+      });
+
+      // Event: Map Unmapped ID to Employee
+      document.addEventListener('click', async (e) => {
+        const mapBtn = e.target.closest('.js-map-id');
+        if (!mapBtn) return;
+
+        const zkId = mapBtn.dataset.zkId;
+
+        openModal({
+          title: `ربط كود البصمة ${zkId}`,
+          bodyHtml: `
+            <div class="field-grp">
+              <label class="field-lbl">اختر الموظف *</label>
+              <select id="map-emp-select" class="ctrl-select" style="width:100%;">
+                <option value="">— اختر موظف —</option>
+                ${state.employees.map((e) => `<option value="${e.id}">${esc(e.emp_code)} - ${esc(e.full_name_ar)}</option>`).join('')}
+              </select>
+            </div>
+            <p style="margin-top:12px;color:#5A6E63;font-size:12px;">سيتم ربط كود البصمة ${zkId} بالموظف المختار</p>
+          `,
+          confirmText: 'ربط الموظف',
+          onConfirm: async () => {
+            const empId = document.getElementById('map-emp-select').value;
+            if (!empId) {
+              showToast('يرجى اختيار موظف');
+              return true;
+            }
+
+            try {
+              await PrimeAPI.json('/api/attendance/map', {
+                method: 'POST',
+                body: JSON.stringify({ zkteco_emp_code: zkId, employee_id: Number(empId) })
+              });
+              showToast('تم ربط الموظف بنجاح');
+              await loadBiometricData(biometricState.date);
+            } catch (err) {
+              showToast('فشل الربط: ' + err.message);
+              return true;
+            }
+          }
+        });
+      });
+
+      // Initialize biometric date input to today
+      const bioDateInput = document.getElementById('biometric-date');
+      if (bioDateInput) {
+        bioDateInput.value = new Date().toISOString().slice(0, 10);
+      }
+
+      // Initialize biometric view (called when view becomes active)
+      function initBiometricView() {
+        const dateInput = document.getElementById('biometric-date');
+        if (dateInput && dateInput.value) {
+          loadBiometricData(dateInput.value);
+        }
       }
 
       function renderLeaves() {
