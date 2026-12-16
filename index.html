@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prime ERP — نظام إدارة الموارد البشرية والرواتب</title>
+  <link rel="icon" href="./icon.jpeg" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('prime_erp_ui_prefs_v2');
+        var prefs = raw ? JSON.parse(raw) : {};
+        if (prefs.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (prefs.lang === 'en') document.documentElement.lang = 'en';
+        document.documentElement.dir = 'rtl';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      --color-canvas: var(--bg-canvas);
+      --color-surface: var(--bg-surface);
+      --color-pine-950: #0B1F1A;
+      --color-pine-900: #0F2A24;
+      --color-pine-800: #173B33;
+      --color-pine-700: #1E4D42;
+      --color-ledger: var(--brand-primary);
+      --color-ledger-hover: var(--brand-primary-hover);
+      --color-ledger-soft: var(--brand-tint);
+      --color-ink: var(--ink-primary);
+      --color-ink-muted: var(--ink-muted);
+      --color-hairline: var(--border-hairline);
+    }
+  </style>
+  <link rel="stylesheet" href="./src/styles.css?v=5" />
+</head>
+<body class="bg-canvas text-ink">
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-region" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.agents
+.git
+.wrangler
+Docs
+dev-server.mjs
+staff.xlsx
+skills-lock.json
+wrangler.jsonc
+.assetsignore

@@ -1,0 +1,524 @@
+import { state, can } from '../state.js?v=5';
+import { t, bi, formatSAR } from '../i18n.js?v=5';
+import { api } from '../api.js?v=5';
+import { esc, debounce } from '../escape.js?v=5';
+import { calculateOvertimePay, calculateAttendanceMetrics } from '../helpers.js?v=5';
+import { renderTable, statusBadge, badge } from '../components/table.js?v=5';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=5';
+
+function getRiyadhDate(offsetDays = 0) {
+  const d = new Date(Date.now() + 3 * 3600 * 1000 + offsetDays * 86400 * 1000);
+  return d.toISOString().slice(0, 10);
+}
+
+let selectedDate = getRiyadhDate(0);
+let statusFilter = 'all';
+let shiftFilter = 'all';
+let searchQuery = '';
+
+export function renderAttendance() {
+  if (!can('hr_attendance', 'can_view')) {
+    return `<div class="bg-surface border border-hairline rounded-lg p-8 text-center text-sm text-ink-muted">${t('common.no_permission')}</div>`;
+  }
+
+  const { attendance, employees, shifts, leaves, biotime_status } = state.data;
+  const activeEmps = employees.filter((e) => e.status === 'active');
+  const shiftMap = new Map(shifts.map((s) => [s.id, s]));
+
+  const dayLogs = attendance.filter((a) => a.work_date === selectedDate);
+  const logByEmp = new Map();
+  const unlinkedLogs = [];
+  for (const log of dayLogs) {
+    if (log.employee_id) {
+      if (!logByEmp.has(log.employee_id)) logByEmp.set(log.employee_id, log);
+    } else {
+      unlinkedLogs.push(log);
+    }
+  }
+
+  const onLeaveSet = new Set(
+    (leaves || [])
+      .filter((l) => l.status === 'approved' && l.start_date <= selectedDate && l.end_date >= selectedDate)
+      .map((l) => l.employee_id)
+  );
+
+  const roster = activeEmps.map((emp) => {
+    const log = logByEmp.get(emp.id) || null;
+    let status = 'absent';
+    if (log) {
+      status = log.status || 'present';
+    } else if (onLeaveSet.has(emp.id)) {
+      status = 'on_leave';
+    }
+    return { emp, shift: shiftMap.get(emp.shift_id) || null, log, status };
+  });
+
+  const counts = {
+    all: roster.length,
+    present: roster.filter((r) => r.status === 'present').length,
+    late: roster.filter((r) => r.status === 'late').length,
+    absent: roster.filter((r) => r.status === 'absent').length,
+    on_leave: roster.filter((r) => r.status === 'on_leave').length,
+  };
+
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = roster.filter((r) => {
+    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+    if (shiftFilter !== 'all' && String(r.emp.shift_id) !== String(shiftFilter)) return false;
+    if (q) {
+      const hay = `${r.emp.emp_code} ${r.emp.full_name_ar} ${r.emp.full_name_en} ${r.emp.job_title_ar} ${r.emp.biotime_code || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const tableHtml = renderTable({
+    columns: [
+      {
+        label: t('emp.name'),
+        render: (r) => `
+          <div class="font-medium text-ink">${bi(r.emp.full_name_ar, r.emp.full_name_en)}</div>
+          <div class="text-[11px] text-ink-muted">${bi(r.emp.job_title_ar, r.emp.job_title_en)} · <span class="ltr-num">${esc(r.emp.emp_code)}${r.emp.biotime_code ? ` · #${esc(r.emp.biotime_code)}` : ''}</span></div>
+        `,
+      },
+      {
+        label: t('shift.label'),
+        render: (r) =>
+          r.shift
+            ? `<div class="text-xs font-medium">${bi(r.shift.name_ar, r.shift.name_en)}</div><div class="text-[11px] text-ink-muted ltr-num">${esc(r.shift.start_time)}–${esc(r.shift.end_time)}</div>`
+            : '<span class="text-xs text-ink-muted">—</span>',
+      },
+      { label: t('emp.status'), render: (r) => statusBadge(r.status) },
+      { label: t('att.checkin'), render: (r) => `<span class="ltr-num font-medium">${r.log ? esc(r.log.check_in) : '—'}</span>` },
+      { label: t('att.checkout'), render: (r) => `<span class="ltr-num">${r.log ? esc(r.log.check_out) : '—'}</span>` },
+      {
+        label: t('att.late'),
+        render: (r) =>
+          r.log && r.log.late_minutes > 0
+            ? `<span class="ltr-num text-amber-700 font-medium">${Number(r.log.late_minutes)}</span>`
+            : '<span class="text-ink-muted">—</span>',
+      },
+      {
+        label: t('att.overtime'),
+        render: (r) =>
+          r.log && r.log.overtime_minutes > 0
+            ? `<span class="ltr-num font-medium">${Number(r.log.overtime_minutes)}</span>`
+            : '<span class="text-ink-muted">—</span>',
+      },
+      {
+        label: t('att.ot_pay'),
+        render: (r) => {
+          const pay = r.log ? calculateOvertimePay(r.log.overtime_minutes, r.emp.contract.basic_salary) : 0;
+          return pay > 0 ? `<span class="font-medium text-ledger">${formatSAR(pay)}</span>` : '<span class="text-ink-muted">—</span>';
+        },
+      },
+      {
+        label: t('att.terminal'),
+        render: (r) => {
+          if (!r.log) return '<span class="text-ink-muted">—</span>';
+          return r.log.source === 'biotime'
+            ? badge(esc(r.log.terminal_alias || 'BioTime'), 'info')
+            : badge(t('att.manual'), 'neutral');
+        },
+      },
+      {
+        label: '',
+        render: (r) => {
+          if (r.emp.biotime_code) {
+            return `<span class="text-[11px] text-ink-muted ltr-num">#${esc(r.emp.biotime_code)}</span>`;
+          }
+          if (!can('hr_employees', 'can_edit')) return '';
+          return `<button type="button" data-connect-emp="${Number(r.emp.id)}" class="px-2.5 py-1 text-xs font-medium text-pine-900 bg-ledger-soft hover:bg-emerald-100 border border-ledger/25 rounded cursor-pointer whitespace-nowrap">${t('att.connect_biotime')}</button>`;
+        },
+      },
+    ],
+    rows: filtered,
+  });
+
+  const bio = biotime_status || {};
+  const todayStr = getRiyadhDate(0);
+  const yestStr = getRiyadhDate(-1);
+
+  const statusTabs = [
+    ['all', 'common.all', counts.all],
+    ['present', 'att.present', counts.present],
+    ['late', 'att.late_status', counts.late],
+    ['absent', 'att.absent', counts.absent],
+    ['on_leave', 'att.on_leave', counts.on_leave],
+  ];
+
+  const unlinkedHtml =
+    unlinkedLogs.length > 0 && can('hr_employees', 'can_edit')
+      ? `
+      <details class="bg-surface border border-hairline rounded-lg overflow-hidden">
+        <summary class="px-4 py-3 text-xs font-semibold text-amber-800 bg-amber-50/60 cursor-pointer flex items-center justify-between">
+          <span>${t('att.unlinked_section')} (<span class="ltr-num">${unlinkedLogs.length}</span>)</span>
+          <span class="text-[11px] font-normal text-ink-muted">${t('common.view')}</span>
+        </summary>
+        <div class="divide-y divide-hairline">
+          ${unlinkedLogs
+            .map(
+              (u) => `
+            <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-medium text-ink">${esc(u.bio_name || '—')}</span>
+                <span class="ltr-num text-ink-muted mr-2">#${esc(u.biotime_code)}</span>
+                <span class="ltr-num text-ink-muted mr-2">${esc(u.check_in)} – ${esc(u.check_out)}</span>
+                ${u.terminal_alias ? badge(esc(u.terminal_alias), 'info') : ''}
+              </div>
+              <button type="button" data-link-badge="${esc(u.biotime_code)}" data-link-name="${esc(u.bio_name || '')}" class="px-2.5 py-1 text-xs font-medium text-ledger bg-ledger-soft hover:bg-emerald-100 rounded cursor-pointer">${t('att.link_emp')}</button>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </details>
+    `
+      : '';
+
+  return `
+    <div class="space-y-4">
+      <div class="bg-surface border border-hairline rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-pine-900">
+            <span class="w-2 h-2 rounded-full ${bio.configured && !bio.last_error ? 'bg-ledger' : 'bg-amber-500'}"></span>
+            ${t('att.biotime_live')}
+          </span>
+          <span class="text-ink-muted">${t('att.last_sync')}: <strong class="ltr-num text-ink">${esc(bio.last_sync || '—')}</strong></span>
+          <span class="text-ink-muted"><strong class="ltr-num text-ink">${Number(bio.total_punches || 0)}</strong> ${t('att.punches')}</span>
+          ${bio.last_error ? `<span class="text-red-700 ltr-num">${esc(bio.last_error)}</span>` : ''}
+        </div>
+        <div class="flex items-center gap-2">
+          ${
+            can('hr_attendance', 'can_create')
+              ? `<button id="biotime-sync-btn" type="button" class="px-3.5 py-1.5 text-xs font-semibold text-pine-900 bg-ledger-soft hover:bg-emerald-100 border border-ledger/25 rounded-md cursor-pointer transition-colors">${t('att.sync_now')}</button>
+                 <button id="log-att-btn" type="button" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-ledger hover:bg-ledger-hover rounded-md cursor-pointer">${t('att.add')}</button>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex flex-wrap items-center rounded-md border border-hairline bg-surface p-0.5 text-xs font-medium gap-0.5">
+          ${statusTabs
+            .map(
+              ([id, key, cnt]) => `
+            <button type="button" data-att-status="${id}" class="px-3 py-1.5 rounded-xs cursor-pointer transition-colors flex items-center gap-1.5 ${
+              statusFilter === id ? 'bg-ledger text-white font-semibold' : 'text-ink-muted hover:text-ink hover:bg-canvas'
+            }">
+              <span>${t(key)}</span>
+              <span class="ltr-num text-[11px] px-1.5 py-0.2 rounded-xs ${statusFilter === id ? 'bg-black/15' : 'bg-canvas text-ink'}">${cnt}</span>
+            </button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-att-quickdate="${todayStr}" class="px-2.5 py-1.5 text-xs rounded-xs border cursor-pointer ${
+            selectedDate === todayStr ? 'bg-ledger text-white border-ledger font-semibold' : 'bg-surface text-ink border-hairline hover:bg-canvas'
+          }">${t('att.today')}</button>
+          <button type="button" data-att-quickdate="${yestStr}" class="px-2.5 py-1.5 text-xs rounded-xs border cursor-pointer ${
+            selectedDate === yestStr ? 'bg-ledger text-white border-ledger font-semibold' : 'bg-surface text-ink border-hairline hover:bg-canvas'
+          }">${t('att.yesterday')}</button>
+          <input id="att-date-filter" type="date" value="${esc(selectedDate)}" class="px-2.5 py-1.5 text-xs bg-surface border border-hairline rounded-xs ltr-num" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <input id="att-search" type="search" value="${esc(searchQuery)}" placeholder="${t('common.search')}" class="w-full sm:w-64 px-3 py-2 text-sm bg-surface border border-hairline rounded-xs" />
+        <select id="att-shift-filter" class="px-3 py-2 text-sm bg-surface border border-hairline rounded-xs cursor-pointer">
+          <option value="all" ${shiftFilter === 'all' ? 'selected' : ''}>${t('shift.label')}: ${t('common.all')}</option>
+          ${shifts.map((s) => `<option value="${Number(s.id)}" ${String(shiftFilter) === String(s.id) ? 'selected' : ''}>${bi(s.name_ar, s.name_en)}</option>`).join('')}
+        </select>
+        <span class="text-xs text-ink-muted ltr-num">${filtered.length} / ${roster.length}</span>
+      </div>
+
+      ${tableHtml}
+
+      ${unlinkedHtml}
+    </div>
+  `;
+}
+
+export function bindAttendanceEvents(rerender) {
+  document.querySelectorAll('[data-att-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      statusFilter = btn.dataset.attStatus;
+      rerender();
+    });
+  });
+
+  document.querySelectorAll('[data-att-quickdate]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedDate = btn.dataset.attQuickdate;
+      rerender();
+    });
+  });
+
+  const dateInput = document.getElementById('att-date-filter');
+  if (dateInput) {
+    dateInput.addEventListener('change', (e) => {
+      if (e.target.value) {
+        selectedDate = e.target.value;
+        rerender();
+      }
+    });
+  }
+
+  const search = document.getElementById('att-search');
+  if (search) {
+    const onSearch = debounce((val) => {
+      searchQuery = val;
+      rerender();
+      const input = document.getElementById('att-search');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }, 150);
+    search.addEventListener('input', (e) => onSearch(e.target.value));
+  }
+
+  const shFilter = document.getElementById('att-shift-filter');
+  if (shFilter) {
+    shFilter.addEventListener('change', (e) => {
+      shiftFilter = e.target.value;
+      rerender();
+    });
+  }
+
+  const syncBtn = document.getElementById('biotime-sync-btn');
+  if (syncBtn) {
+    syncBtn.addEventListener('click', async () => {
+      syncBtn.disabled = true;
+      syncBtn.textContent = t('att.syncing');
+      try {
+        const res = await api.syncBioTimeNow(0);
+        showToast(`${t('att.synced_toast')} (+${res.inserted || 0})`);
+      } catch (err) {
+        showToast(err.message, 'error');
+        rerender();
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-connect-emp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const emp = state.data.employees.find((e) => e.id === Number(btn.dataset.connectEmp));
+      if (!emp) return;
+      const badges = state.data.unlinked_biotime_badges || [];
+      const badgeOpts = badges
+        .map((b) => `<option value="${esc(b.biotime_code)}">#${esc(b.biotime_code)} — ${esc(b.bio_name || '—')} (${Number(b.punch_count)})</option>`)
+        .join('');
+
+      openModal({
+        title: `${t('att.connect_biotime')}: ${state.lang === 'en' ? emp.full_name_en || emp.full_name_ar : emp.full_name_ar}`,
+        size: 'sm',
+        bodyHtml: `
+          <form id="connect-emp-form" class="space-y-3.5 text-sm">
+            ${
+              badges.length
+                ? `<div>
+                    <label class="block text-xs font-medium mb-1">${t('att.select_badge')}</label>
+                    <select id="connect-badge-select" class="w-full px-3 py-2 border border-hairline rounded-md bg-surface">
+                      <option value="">— ${t('att.select_badge')} —</option>
+                      ${badgeOpts}
+                    </select>
+                  </div>`
+                : ''
+            }
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('att.or_enter_badge')}</label>
+              <input id="connect-badge-input" name="biotime_code" required placeholder="e.g. 1, 10, 100001" class="w-full px-3 py-2 border border-hairline rounded-md ltr-num" />
+            </div>
+          </form>
+        `,
+        footerHtml: `
+          <button type="button" data-modal-close class="px-4 py-2 text-sm border border-hairline rounded-md hover:bg-canvas cursor-pointer">${t('common.cancel')}</button>
+          <button type="submit" form="connect-emp-form" class="px-4 py-2 text-sm font-semibold text-white bg-ledger hover:bg-ledger-hover rounded-md cursor-pointer">${t('common.save')}</button>
+        `,
+        onMount(backdrop) {
+          const sel = backdrop.querySelector('#connect-badge-select');
+          const inp = backdrop.querySelector('#connect-badge-input');
+          if (sel && inp) {
+            sel.addEventListener('change', () => {
+              if (sel.value) inp.value = sel.value;
+            });
+          }
+          backdrop.querySelector('#connect-emp-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = inp.value.trim();
+            if (!code) return;
+            try {
+              await api.assignEmployeeShift(emp.id, emp.shift_id, code);
+              closeModal();
+              showToast(t('att.linked_toast'));
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          });
+        },
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-link-badge]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const code = btn.dataset.linkBadge;
+      const bioName = btn.dataset.linkName;
+      const empOpts = state.data.employees
+        .map((e) => `<option value="${Number(e.id)}">${esc(e.emp_code)} — ${bi(e.full_name_ar, e.full_name_en)}${e.biotime_code ? ` (#${esc(e.biotime_code)})` : ''}</option>`)
+        .join('');
+
+      openModal({
+        title: `${t('att.link_emp')}: ${bioName || ''} (#${code})`,
+        size: 'sm',
+        bodyHtml: `
+          <form id="link-badge-form" class="space-y-3 text-sm">
+            <div class="text-xs text-ink-muted">${t('att.biotime_code')}: <strong class="ltr-num text-ink">#${esc(code)}</strong> (${esc(bioName || '—')})</div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('emp.name')}</label>
+              <select name="employee_id" class="w-full px-3 py-2 border border-hairline rounded-md bg-surface">${empOpts}</select>
+            </div>
+          </form>
+        `,
+        footerHtml: `
+          <button type="button" data-modal-close class="px-4 py-2 text-sm border border-hairline rounded-md hover:bg-canvas cursor-pointer">${t('common.cancel')}</button>
+          <button type="submit" form="link-badge-form" class="px-4 py-2 text-sm font-semibold text-white bg-ledger hover:bg-ledger-hover rounded-md cursor-pointer">${t('common.save')}</button>
+        `,
+        onMount(backdrop) {
+          backdrop.querySelector('#link-badge-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const empId = Number(new FormData(e.target).get('employee_id'));
+            const emp = state.data.employees.find((x) => x.id === empId);
+            if (!emp) return;
+            try {
+              await api.assignEmployeeShift(emp.id, emp.shift_id, code);
+              closeModal();
+              showToast(t('att.linked_toast'));
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          });
+        },
+      });
+    });
+  });
+
+  const btn = document.getElementById('log-att-btn');
+  if (!btn) return;
+
+  btn.addEventListener('click', () => {
+    const activeEmps = state.data.employees.filter((e) => e.status === 'active');
+    const shiftMap = new Map(state.data.shifts.map((s) => [s.id, s]));
+    const firstEmp = activeEmps[0];
+    const firstShift = firstEmp ? shiftMap.get(firstEmp.shift_id) : state.data.shifts[0];
+
+    const empOpts = activeEmps
+      .map((e) => `<option value="${Number(e.id)}">${esc(e.emp_code)} — ${bi(e.full_name_ar, e.full_name_en)}</option>`)
+      .join('');
+
+    openModal({
+      title: t('att.add'),
+      bodyHtml: `
+        <form id="att-form" class="space-y-3.5 text-sm">
+          <div>
+            <label class="block text-xs font-medium mb-1">${t('emp.name')}</label>
+            <select name="employee_id" id="att-emp-sel" class="w-full px-3 py-2 border border-hairline rounded-md bg-surface">${empOpts}</select>
+          </div>
+          <div id="att-shift-banner" class="px-3.5 py-2 rounded-md bg-ledger-soft/60 border border-ledger/20 text-xs text-pine-900 flex items-center justify-between">
+            <span>${t('shift.assign_title')}: <strong id="att-shift-name">${firstShift ? bi(firstShift.name_ar, firstShift.name_en) : '—'}</strong></span>
+            <span id="att-shift-time" class="ltr-num font-semibold">${firstShift ? `${esc(firstShift.start_time)} – ${esc(firstShift.end_time)}` : ''}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('att.date')}</label>
+              <input name="work_date" type="date" value="${esc(selectedDate)}" required class="w-full px-3 py-2 border border-hairline rounded-md ltr-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('emp.status')}</label>
+              <select name="status" id="att-status-sel" class="w-full px-3 py-2 border border-hairline rounded-md bg-surface">
+                <option value="present">${t('att.present')}</option>
+                <option value="late">${t('att.late_status')}</option>
+                <option value="absent">${t('att.absent')}</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('att.checkin')}</label>
+              <input name="check_in" id="att-in" type="time" value="${esc(firstShift?.start_time || '09:00')}" class="w-full px-3 py-2 border border-hairline rounded-md ltr-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('att.checkout')}</label>
+              <input name="check_out" id="att-out" type="time" value="${esc(firstShift?.end_time || '17:00')}" class="w-full px-3 py-2 border border-hairline rounded-md ltr-num" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('att.late')}</label>
+              <input name="late_minutes" id="att-late" type="number" value="0" min="0" class="w-full px-3 py-2 border border-hairline rounded-md ltr-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('att.overtime')}</label>
+              <input name="overtime_minutes" id="att-ot" type="number" value="0" min="0" class="w-full px-3 py-2 border border-hairline rounded-md ltr-num" />
+            </div>
+          </div>
+        </form>
+      `,
+      footerHtml: `
+        <button type="button" data-modal-close class="px-4 py-2 text-sm border border-hairline rounded-md hover:bg-canvas cursor-pointer">${t('common.cancel')}</button>
+        <button type="submit" form="att-form" class="px-4 py-2 text-sm font-semibold text-white bg-ledger hover:bg-ledger-hover rounded-md cursor-pointer">${t('common.save')}</button>
+      `,
+      onMount(backdrop) {
+        const empSel = backdrop.querySelector('#att-emp-sel');
+        const shiftNameEl = backdrop.querySelector('#att-shift-name');
+        const shiftTimeEl = backdrop.querySelector('#att-shift-time');
+        const inEl = backdrop.querySelector('#att-in');
+        const outEl = backdrop.querySelector('#att-out');
+        const lateEl = backdrop.querySelector('#att-late');
+        const otEl = backdrop.querySelector('#att-ot');
+        const statusSel = backdrop.querySelector('#att-status-sel');
+
+        const getSelectedShift = () => {
+          const emp = activeEmps.find((e) => e.id === Number(empSel.value));
+          return emp ? shiftMap.get(emp.shift_id) : null;
+        };
+
+        const recalc = () => {
+          const sh = getSelectedShift();
+          const { late_minutes, overtime_minutes } = calculateAttendanceMetrics(inEl.value, outEl.value, sh);
+          lateEl.value = late_minutes;
+          otEl.value = overtime_minutes;
+          if (statusSel.value !== 'absent') {
+            statusSel.value = late_minutes > 0 ? 'late' : 'present';
+          }
+        };
+
+        empSel.addEventListener('change', () => {
+          const sh = getSelectedShift();
+          if (sh) {
+            shiftNameEl.textContent = state.lang === 'en' ? sh.name_en || sh.name_ar : sh.name_ar;
+            shiftTimeEl.textContent = `${sh.start_time} – ${sh.end_time}`;
+            inEl.value = sh.start_time;
+            outEl.value = sh.end_time;
+            recalc();
+          }
+        });
+
+        inEl.addEventListener('input', recalc);
+        outEl.addEventListener('input', recalc);
+
+        backdrop.querySelector('#att-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await api.logAttendance(Object.fromEntries(new FormData(e.target).entries()));
+            closeModal();
+            showToast(t('att.logged'));
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      },
+    });
+  });
+}

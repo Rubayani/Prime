@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prime DB — مستعرض قاعدة البيانات</title>
+  <link rel="icon" href="./icon.jpeg" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('prime_erp_ui_prefs_v2');
+        var prefs = raw ? JSON.parse(raw) : {};
+        if (prefs.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (prefs.lang === 'en') document.documentElement.lang = 'en';
+        document.documentElement.dir = 'rtl';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
+</head>
+<body>
+  <div id="app"></div>
+  <div id="drawer-root"></div>
+  <div id="toast-root" class="toast-region" role="status" aria-live="polite"></div>
+  <script src="./app.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Databases & Secrets
+*.db
+*.db-wal
+*.db-shm
+.env
+*.env
+first-run-password.txt
+
+# Backups, Archives & Spreadsheets
+backups/
+*.tar.gz
+*.zip
+*.xlsx
+*.pdf
+
+# Dependencies, Tool Caches & OS files
+node_modules/
+.wrangler/
+.agents/
+.DS_Store
+Thumbs.db
