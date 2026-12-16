@@ -3,9 +3,11 @@
 
   const PREFS_KEY = 'prime_erp_ui_prefs_v2';
   const TOKEN_KEY = 'prime_erp_jwt_v1';
-  const API_BASE = window.location.protocol.startsWith('http')
-    ? '/HR/api'
-    : 'http://100.125.113.31:8080/HR/api';
+  const API_BASE = window.location.hostname.endsWith('.pages.dev')
+    ? 'https://cycling-frame-exceptional-trackbacks.trycloudflare.com/HR/api'
+    : window.location.protocol.startsWith('http')
+      ? '/HR/api'
+      : 'http://100.125.113.31:8080/HR/api';
 
   function loadPrefs() {
     try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch { return {}; }

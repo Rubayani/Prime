@@ -9,6 +9,9 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:8080',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
+  'https://prime-6ns.pages.dev',
+  'https://cycling-frame-exceptional-trackbacks.trycloudflare.com',
+  ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean) : []),
 ]);
 
 export function isTrustedProxyOrLocal(remoteAddr) {

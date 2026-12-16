@@ -26,7 +26,9 @@ export async function getApiBase() {
   }
 
   const candidates = [];
-  if (window.location.protocol.startsWith('http')) {
+  if (window.location.hostname.endsWith('.pages.dev')) {
+    candidates.push('https://cycling-frame-exceptional-trackbacks.trycloudflare.com/HR/api');
+  } else if (window.location.protocol.startsWith('http')) {
     candidates.push('/HR/api');
     candidates.push('/api');
   }
