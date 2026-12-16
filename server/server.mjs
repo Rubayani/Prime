@@ -61,8 +61,7 @@ const {
 const PORT = Number(process.env.PORT) || 3005;
 const ALLOW_DIRECT_PORT = process.env.ALLOW_DIRECT_PORT === '1';
 
-// Rate limiters
-const authLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 12 }); // 12 attempts / 15 min
+// Rate limiter
 const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 180 }); // 180 req / min
 
 seedIfEmpty();
@@ -181,10 +180,6 @@ const server = http.createServer(async (req, res) => {
 
     // One-time initial Admin Setup (locked permanently once first user exists)
     if (req.method === 'POST' && pathname === '/api/auth/setup') {
-      const authCheck = authLimiter(`setup:${clientIp}`);
-      if (!authCheck.allowed) {
-        return sendJson(req, res, 429, { error: 'Too many attempts, please wait' }, { 'Retry-After': String(authCheck.retryAfterSec) });
-      }
       const userCount = db.prepare(`SELECT COUNT(*) AS c FROM users`).get().c;
       if (userCount > 0) {
         return sendJson(req, res, 403, { error: 'Setup already completed' });
@@ -216,10 +211,6 @@ const server = http.createServer(async (req, res) => {
 
     // Login (PBKDF2 + 12h HS256 JWT + brute-force rate limiting)
     if (req.method === 'POST' && pathname === '/api/auth/login') {
-      const authCheck = authLimiter(`login:${clientIp}`);
-      if (!authCheck.allowed) {
-        return sendJson(req, res, 429, { error: 'Too many login attempts. Try again later.' }, { 'Retry-After': String(authCheck.retryAfterSec) });
-      }
       const raw = await readBody(req);
       const username = String(raw.username || '').trim().toLowerCase();
       const password = String(raw.password || '');
