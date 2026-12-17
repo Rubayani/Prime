@@ -205,6 +205,9 @@ const dict = {
   'att.note_other': { ar: 'ملاحظة أخرى', en: 'Other Note' },
   'att.reason_placeholder': { ar: 'اكتب السبب (اتركه فارغاً للحذف)...', en: 'Enter reason (leave blank to clear)...' },
   'att.note_saved': { ar: 'تم حفظ السبب بنجاح', en: 'Attendance reason saved' },
+  'att.work_hours': { ar: 'ساعات العمل', en: 'Work Hours' },
+  'att.completed_work': { ar: 'أكمل الدوام', en: 'Completed' },
+  'att.left_early': { ar: 'غادر مبكراً', en: 'Left Early' },
 
   // Leaves
   'leave.add': { ar: 'طلب إجازة', en: 'Request Leave' },

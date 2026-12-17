@@ -1,8 +1,8 @@
 import { state, can } from '../state.js?v=5';
-import { t, bi, formatSAR } from '../i18n.js?v=8';
+import { t, bi } from '../i18n.js?v=9';
 import { api } from '../api.js?v=7';
 import { esc, debounce } from '../escape.js?v=5';
-import { calculateOvertimePay, calculateAttendanceMetrics } from '../helpers.js?v=5';
+import { calculateShiftDurationHours } from '../helpers.js?v=5';
 import { renderTable, statusBadge, badge } from '../components/table.js?v=6';
 import { openModal, closeModal, showToast } from '../components/modal.js?v=5';
 
@@ -15,6 +15,27 @@ let selectedDate = getRiyadhDate(0);
 let statusFilter = 'all';
 let shiftFilter = 'all';
 let searchQuery = '';
+
+function parseHm(hm) {
+  if (!hm || !/^\d{1,2}:\d{2}/.test(hm)) return null;
+  const [h, m] = hm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function calcWorkedMinutes(checkIn, checkOut) {
+  const s = parseHm(checkIn);
+  const e = parseHm(checkOut);
+  if (s === null || e === null) return 0;
+  let diff = e - s;
+  if (diff < 0) diff += 24 * 60;
+  return diff;
+}
+
+function formatHmDuration(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
 
 export function renderAttendance() {
   if (!can('hr_attendance', 'can_view')) {
@@ -49,26 +70,38 @@ export function renderAttendance() {
 
   const roster = activeEmps.map((emp) => {
     const log = logByEmp.get(emp.id) || null;
+    const shift = shiftMap.get(emp.shift_id) || null;
     let status = 'absent';
     if (log) {
       status = log.status || 'present';
     } else if (onLeaveSet.has(emp.id)) {
       status = 'on_leave';
     }
-    return { emp, shift: shiftMap.get(emp.shift_id) || null, log, status, note: noteByEmp.get(emp.id) || null };
+
+    const workedMin = log ? calcWorkedMinutes(log.check_in, log.check_out) : 0;
+    const shiftMin = shift ? Math.round(calculateShiftDurationHours(shift.start_time, shift.end_time) * 60) : 0;
+    const leftEarly = Boolean(log && workedMin > 0 && shiftMin > 0 && workedMin < shiftMin - 10);
+    const completedWork = Boolean(log && workedMin > 0 && (!shiftMin || workedMin >= shiftMin - 10));
+
+    return { emp, shift, log, status, workedMin, shiftMin, leftEarly, completedWork, note: noteByEmp.get(emp.id) || null };
   });
 
   const counts = {
     all: roster.length,
     present: roster.filter((r) => r.status === 'present').length,
     late: roster.filter((r) => r.status === 'late').length,
+    left_early: roster.filter((r) => r.leftEarly).length,
     absent: roster.filter((r) => r.status === 'absent').length,
     on_leave: roster.filter((r) => r.status === 'on_leave').length,
   };
 
   const q = searchQuery.trim().toLowerCase();
   const filtered = roster.filter((r) => {
-    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+    if (statusFilter === 'left_early') {
+      if (!r.leftEarly) return false;
+    } else if (statusFilter !== 'all' && r.status !== statusFilter) {
+      return false;
+    }
     if (shiftFilter !== 'all' && String(r.emp.shift_id) !== String(shiftFilter)) return false;
     if (q) {
       const hay = `${r.emp.emp_code} ${r.emp.full_name_ar} ${r.emp.full_name_en} ${r.emp.job_title_ar} ${r.emp.biotime_code || ''}`.toLowerCase();
@@ -113,17 +146,18 @@ export function renderAttendance() {
             : '<span class="text-ink-muted">—</span>',
       },
       {
-        label: t('att.overtime'),
-        render: (r) =>
-          r.log && r.log.overtime_minutes > 0
-            ? `<span class="ltr-num font-medium">${Number(r.log.overtime_minutes)}</span>`
-            : '<span class="text-ink-muted">—</span>',
-      },
-      {
-        label: t('att.ot_pay'),
+        label: t('att.work_hours'),
         render: (r) => {
-          const pay = r.log ? calculateOvertimePay(r.log.overtime_minutes, r.emp.contract.basic_salary) : 0;
-          return pay > 0 ? `<span class="font-medium text-ledger">${formatSAR(pay)}</span>` : '<span class="text-ink-muted">—</span>';
+          if (!r.log || r.workedMin <= 0) return '<span class="text-ink-muted">—</span>';
+          const dur = `<span class="ltr-num font-semibold text-ink">${formatHmDuration(r.workedMin)}</span>`;
+          if (r.leftEarly) {
+            const shortMin = r.shiftMin - r.workedMin;
+            return `<div class="flex items-center gap-1.5">${dur}${badge(`${t('att.left_early')} (-${formatHmDuration(shortMin)})`, 'warning')}</div>`;
+          }
+          if (r.completedWork) {
+            return `<div class="flex items-center gap-1.5">${dur}${badge(t('att.completed_work'), 'success')}</div>`;
+          }
+          return dur;
         },
       },
       {
@@ -155,6 +189,7 @@ export function renderAttendance() {
     ['all', 'common.all', counts.all],
     ['present', 'att.present', counts.present],
     ['late', 'att.late_status', counts.late],
+    ['left_early', 'att.left_early', counts.left_early],
     ['absent', 'att.absent', counts.absent],
     ['on_leave', 'att.on_leave', counts.on_leave],
   ];
