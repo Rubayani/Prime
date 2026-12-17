@@ -1,5 +1,5 @@
 import { state, subscribe, getToken, applyDocumentPrefs } from './state.js?v=5';
-import { api } from './api.js?v=5';
+import { api } from './api.js?v=6';
 import { esc } from './escape.js?v=5';
 import { renderShell, bindShellEvents } from './components/layout.js?v=5';
 import { renderLogin, bindLoginEvents } from './views/login.js?v=5';
@@ -10,7 +10,7 @@ import { renderAttendance, bindAttendanceEvents } from './views/attendance.js?v=
 import { renderLeaves, bindLeavesEvents } from './views/leaves.js?v=5';
 import { renderLoans, bindLoansEvents } from './views/loans.js?v=5';
 import { renderPayroll, bindPayrollEvents } from './views/payroll.js?v=5';
-import { renderSettings, bindSettingsEvents } from './views/settings.js?v=5';
+import { renderSettings, bindSettingsEvents } from './views/settings.js?v=6';
 
 const ROUTES = {
   dashboard: { title: 'nav.dashboard', render: renderDashboard },

@@ -1,10 +1,14 @@
 import { state, can } from '../state.js?v=5';
-import { t, bi } from '../i18n.js?v=5';
-import { api } from '../api.js?v=5';
+import { t, bi } from '../i18n.js?v=7';
+import { api } from '../api.js?v=6';
 import { esc } from '../escape.js?v=5';
 import { calculateShiftDurationHours, isOvernightShift } from '../helpers.js?v=5';
 import { renderTable, badge, statusBadge } from '../components/table.js?v=5';
 import { openModal, closeModal, showToast } from '../components/modal.js?v=5';
+
+let bioCache = null; // { employees, areas, departments }
+let bioSearch = '';
+let bioLoading = false;
 
 const ALL_MODULES = [
   'hr_employees',
@@ -394,6 +398,72 @@ export function renderSettings() {
     rows: audit_logs,
   });
 
+  const canEditBio = can('admin_settings', 'can_edit');
+  const bioEmps = bioCache?.employees || [];
+  const bioQ = bioSearch.trim().toLowerCase();
+  const filteredBio = bioEmps.filter((b) => {
+    if (!bioQ) return true;
+    return `${b.emp_code} ${b.first_name} ${b.last_name} ${b.nickname}`.toLowerCase().includes(bioQ);
+  });
+
+  const bioTableHtml = bioCache
+    ? renderTable({
+        columns: [
+          { label: t('bio.emp_code'), render: (b) => `<span class="ltr-num font-semibold text-ledger">#${esc(b.emp_code)}</span>` },
+          {
+            label: t('emp.name'),
+            render: (b) => `
+              <div class="font-medium text-ink">${esc(`${b.first_name} ${b.last_name || ''}`.trim() || '—')}</div>
+              ${b.nickname ? `<div class="text-[11px] text-ink-muted">${esc(b.nickname)}</div>` : ''}
+            `,
+          },
+          {
+            label: t('bio.areas'),
+            render: (b) =>
+              b.areas.length
+                ? `<div class="flex flex-wrap gap-1">${b.areas.map((a) => badge(esc(a.area_name), 'neutral')).join('')}</div>`
+                : '<span class="text-ink-muted">—</span>',
+          },
+          {
+            label: t('bio.fp'),
+            render: (b) => `<span class="ltr-num text-xs text-ink-muted">${esc(b.fingerprint)} / ${esc(b.face)}</span>`,
+          },
+          {
+            label: '',
+            render: (b) =>
+              canEditBio
+                ? `<div class="flex items-center gap-2 justify-end">
+                    <button type="button" data-bio-edit="${Number(b.id)}" class="text-xs font-medium text-ledger hover:underline cursor-pointer">${t('common.edit')}</button>
+                    <button type="button" data-bio-del="${Number(b.id)}" class="text-xs font-medium text-red-700 hover:underline cursor-pointer">${t('shift.delete')}</button>
+                  </div>`
+                : '',
+          },
+        ],
+        rows: filteredBio,
+      })
+    : `<div class="panel p-6 text-center text-xs text-ink-muted">${bioLoading ? t('att.syncing') : t('bio.emp_load')}</div>`;
+
+  const biotimeSection = `
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-sm font-semibold text-ink">${esc(t('bio.emp_section'))}${bioCache ? ` <span class="ltr-num text-xs text-ink-muted">(${bioEmps.length})</span>` : ''}</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="bio-load-btn" type="button" class="btn btn-quiet">${esc(t('bio.emp_load'))}</button>
+          ${canEditBio ? `<button id="bio-add-btn" type="button" class="btn btn-primary">${esc(t('bio.emp_add'))}</button>` : ''}
+        </div>
+      </div>
+      ${
+        bioCache
+          ? `<div class="flex items-center gap-2">
+              <input id="bio-emp-search" type="search" value="${esc(bioSearch)}" placeholder="${esc(t('common.search'))}" class="w-full sm:w-64 px-3 py-1.5 text-sm bg-surface border border-hairline rounded-xs" />
+              <span class="text-xs text-ink-muted ltr-num">${filteredBio.length} / ${bioEmps.length}</span>
+            </div>`
+          : ''
+      }
+      ${bioTableHtml}
+    </section>
+  `;
+
   return `
     <div class="space-y-6">
       <section class="space-y-3">
@@ -409,6 +479,8 @@ export function renderSettings() {
       </section>
 
       ${usersSection}
+
+      ${biotimeSection}
 
       <section class="space-y-3">
         <h2 class="text-sm font-semibold text-ink">${t('set.departments')}</h2>
@@ -432,7 +504,172 @@ export function renderSettings() {
   `;
 }
 
-export function bindSettingsEvents() {
+export function bindSettingsEvents(rerender) {
+  function openBioTimeEmpModal(existing = null) {
+    const isEdit = Boolean(existing);
+    const areas = bioCache?.areas?.length
+      ? bioCache.areas
+      : [
+          { id: 2, area_name: 'برايم' },
+          { id: 3, area_name: 'الاداره' },
+          { id: 4, area_name: 'المستودع' },
+        ];
+    const selectedAreas = new Set((existing?.areas || []).map((a) => Number(a.id)));
+    if (!isEdit && selectedAreas.size === 0) selectedAreas.add(2);
+
+    const hrOpts = (state.data?.employees || [])
+      .map((e) => `<option value="${esc(e.biotime_code || e.emp_code.replace(/\D/g, ''))}" data-name="${esc(e.full_name_en || e.full_name_ar)}">${esc(e.emp_code)} — ${bi(e.full_name_ar, e.full_name_en)}</option>`)
+      .join('');
+
+    openModal({
+      title: isEdit ? `${t('bio.emp_edit')} (#${existing.emp_code})` : t('bio.emp_add'),
+      size: 'md',
+      bodyHtml: `
+        <form id="biotime-emp-form" class="space-y-3.5 text-sm">
+          ${
+            !isEdit
+              ? `<div>
+                  <label class="block text-xs font-medium mb-1">${t('emp.name')} (${t('common.view')})</label>
+                  <select id="bio-hr-pick" class="w-full px-3 py-2 border border-hairline rounded-xs bg-surface">
+                    <option value="">— ${t('emp.name')} —</option>
+                    ${hrOpts}
+                  </select>
+                </div>`
+              : ''
+          }
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('bio.emp_code')}</label>
+              <input name="emp_code" required value="${esc(existing?.emp_code || '')}" class="w-full px-3 py-2 border border-hairline rounded-xs ltr-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('shift.mobile')}</label>
+              <input name="mobile" value="${esc(existing?.mobile || '')}" class="w-full px-3 py-2 border border-hairline rounded-xs ltr-num" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('bio.first_name')}</label>
+              <input name="first_name" required value="${esc(existing?.first_name || '')}" class="w-full px-3 py-2 border border-hairline rounded-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('bio.last_name')}</label>
+              <input name="last_name" value="${esc(existing?.last_name || '')}" class="w-full px-3 py-2 border border-hairline rounded-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1.5">${t('bio.areas')}</label>
+            <div class="flex flex-wrap gap-3">
+              ${areas
+                .filter((a) => Number(a.id) !== 1)
+                .map(
+                  (a) => `
+                <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                  <input type="checkbox" name="area" value="${Number(a.id)}" ${selectedAreas.has(Number(a.id)) ? 'checked' : ''} class="w-4 h-4 cursor-pointer" />
+                  <span>${esc(a.area_name)}</span>
+                </label>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </form>
+      `,
+      footerHtml: `
+        <button type="button" data-modal-close class="btn btn-quiet">${t('common.cancel')}</button>
+        <button type="submit" form="biotime-emp-form" class="btn btn-primary">${t('common.save')}</button>
+      `,
+      onMount(backdrop) {
+        const form = backdrop.querySelector('#biotime-emp-form');
+        const pick = backdrop.querySelector('#bio-hr-pick');
+        if (pick) {
+          pick.addEventListener('change', () => {
+            const opt = pick.selectedOptions[0];
+            if (!pick.value) return;
+            form.querySelector('[name="emp_code"]').value = pick.value;
+            if (!form.querySelector('[name="first_name"]').value) {
+              form.querySelector('[name="first_name"]').value = opt?.dataset?.name || '';
+            }
+          });
+        }
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const payload = {
+            emp_code: fd.get('emp_code'),
+            first_name: fd.get('first_name'),
+            last_name: fd.get('last_name'),
+            mobile: fd.get('mobile'),
+            area: fd.getAll('area').map(Number),
+          };
+          try {
+            if (isEdit) {
+              await api.updateBioTimeEmployee(existing.id, payload);
+              showToast(t('bio.updated'));
+            } else {
+              await api.createBioTimeEmployee(payload);
+              showToast(t('bio.created'));
+            }
+            closeModal();
+            bioCache = await api.listBioTimeEmployees();
+            rerender();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      },
+    });
+  }
+
+  document.getElementById('bio-load-btn')?.addEventListener('click', async () => {
+    bioLoading = true;
+    rerender();
+    try {
+      bioCache = await api.listBioTimeEmployees();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      bioLoading = false;
+      rerender();
+    }
+  });
+
+  document.getElementById('bio-add-btn')?.addEventListener('click', () => openBioTimeEmpModal(null));
+
+  document.getElementById('bio-emp-search')?.addEventListener('input', (e) => {
+    bioSearch = e.target.value;
+    rerender();
+    const el = document.getElementById('bio-emp-search');
+    if (el) {
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+  });
+
+  document.querySelectorAll('[data-bio-edit]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const emp = bioCache?.employees?.find((x) => x.id === Number(b.dataset.bioEdit));
+      if (emp) openBioTimeEmpModal(emp);
+    })
+  );
+
+  document.querySelectorAll('[data-bio-del]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      if (b.dataset.confirm !== '1') {
+        b.dataset.confirm = '1';
+        b.textContent = t('bio.confirm_del');
+        return;
+      }
+      try {
+        await api.deleteBioTimeEmployee(Number(b.dataset.bioDel));
+        showToast(t('bio.deleted'), 'warning');
+        bioCache = await api.listBioTimeEmployees();
+        rerender();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    })
+  );
+
   const addBtn = document.getElementById('add-shift-btn');
   if (addBtn) {
     addBtn.addEventListener('click', () => openShiftModal(null));

@@ -36,6 +36,10 @@ const {
   stopBioTimeScheduler,
   relinkEmployeeBioTime,
   recalculateAttendanceForDates,
+  listBioTimeEmployees,
+  createBioTimeEmployee,
+  updateBioTimeEmployee,
+  deleteBioTimeEmployee,
 } = await import('./biotime.mjs');
 const { hashPassword, verifyPassword, signJwt, verifyJwt, timingSafeTokenEqual } = await import('./auth.mjs');
 const {
@@ -973,6 +977,42 @@ const server = http.createServer(async (req, res) => {
       } catch (err) {
         return sendJson(req, res, 400, { error: err.message });
       }
+    }
+
+    // BioTime 8.5 Personnel Management (Settings / Admin)
+    if (req.method === 'GET' && pathname === '/api/admin/biotime/employees') {
+      if (!hasPermission(user.role_key, 'admin_settings', 'can_view')) {
+        return sendJson(req, res, 403, { error: 'Forbidden' });
+      }
+      const result = await listBioTimeEmployees();
+      return sendJson(req, res, 200, { ok: true, ...result });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/biotime/employees') {
+      if (!hasPermission(user.role_key, 'admin_settings', 'can_edit')) {
+        return sendJson(req, res, 403, { error: 'Forbidden' });
+      }
+      const body = await readBody(req);
+      const created = await createBioTimeEmployee(body);
+      appendAudit(user.full_name_ar, user.full_name_en, 'admin_settings', 'BIOTIME_EMP_ADD', `إضافة موظف إلى BioTime (#${body.emp_code})`, `Added employee to BioTime (#${body.emp_code})`);
+      return sendJson(req, res, 201, { ok: true, employee: created });
+    }
+
+    const bioEmpMatch = pathname.match(/^\/api\/admin\/biotime\/employees\/(\d+)$/);
+    if (bioEmpMatch && (req.method === 'PATCH' || req.method === 'DELETE')) {
+      if (!hasPermission(user.role_key, 'admin_settings', 'can_edit')) {
+        return sendJson(req, res, 403, { error: 'Forbidden' });
+      }
+      const bioId = Number(bioEmpMatch[1]);
+      if (req.method === 'PATCH') {
+        const body = await readBody(req);
+        const updated = await updateBioTimeEmployee(bioId, body);
+        appendAudit(user.full_name_ar, user.full_name_en, 'admin_settings', 'BIOTIME_EMP_EDIT', `تعديل موظف في BioTime (id=${bioId})`, `Updated BioTime employee (id=${bioId})`);
+        return sendJson(req, res, 200, { ok: true, employee: updated });
+      }
+      await deleteBioTimeEmployee(bioId);
+      appendAudit(user.full_name_ar, user.full_name_en, 'admin_settings', 'BIOTIME_EMP_DEL', `حذف موظف من BioTime (id=${bioId})`, `Removed BioTime employee (id=${bioId})`);
+      return sendJson(req, res, 200, { ok: true });
     }
 
     return sendJson(req, res, 404, { error: 'Not found' });

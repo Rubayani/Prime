@@ -186,6 +186,23 @@ export const api = {
     });
   },
 
+  // BioTime 8.5 Personnel Management (192.168.1.41:8081)
+  async listBioTimeEmployees() {
+    return request('/admin/biotime/employees', { method: 'GET' });
+  },
+
+  async createBioTimeEmployee(payload) {
+    return request('/admin/biotime/employees', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  async updateBioTimeEmployee(bioId, payload) {
+    return request(`/admin/biotime/employees/${bioId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+  },
+
+  async deleteBioTimeEmployee(bioId) {
+    return request(`/admin/biotime/employees/${bioId}`, { method: 'DELETE' });
+  },
+
   // Shifts CRUD
   async createShift(payload) {
     return request('/admin/shifts', { method: 'POST', body: JSON.stringify(payload) });

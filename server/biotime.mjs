@@ -386,3 +386,111 @@ export function stopBioTimeScheduler() {
   if (bootTimer) clearTimeout(bootTimer);
   if (pollTimer) clearInterval(pollTimer);
 }
+
+// ---------------------------------------------------------------------------
+// BioTime 8.5 Personnel Management (http://192.168.1.41:8081)
+// ---------------------------------------------------------------------------
+async function biotimeRequest(endpoint, options = {}) {
+  if (!BIOTIME_USERNAME || !BIOTIME_PASSWORD) {
+    throw new Error('BIOTIME_USERNAME / BIOTIME_PASSWORD not configured');
+  }
+  const token = await fetchBioTimeToken();
+  const res = await fetch(`${BIOTIME_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      Authorization: `JWT ${token}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (res.status === 204) return { ok: true };
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = json.detail || json.msg || (typeof json === 'object' ? JSON.stringify(json) : '') || `HTTP ${res.status}`;
+    throw new Error(`BioTime API error (${res.status}): ${detail}`);
+  }
+  return json;
+}
+
+export async function listBioTimeEmployees() {
+  const token = await fetchBioTimeToken();
+  const headers = { Authorization: `JWT ${token}`, 'Content-Type': 'application/json' };
+
+  const all = [];
+  let nextUrl = `${BIOTIME_URL}/personnel/api/employees/?page_size=200`;
+  let guard = 0;
+  while (nextUrl && guard < 15) {
+    guard++;
+    const res = await fetch(nextUrl, { headers, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`BioTime employees HTTP ${res.status}`);
+    const json = await res.json();
+    all.push(...(json.data || json.results || []));
+    nextUrl = json.next || null;
+  }
+
+  const areasRes = await fetch(`${BIOTIME_URL}/personnel/api/areas/?page_size=50`, { headers, signal: AbortSignal.timeout(10000) });
+  const areasJson = areasRes.ok ? await areasRes.json() : { data: [] };
+
+  const deptsRes = await fetch(`${BIOTIME_URL}/personnel/api/departments/?page_size=50`, { headers, signal: AbortSignal.timeout(10000) });
+  const deptsJson = deptsRes.ok ? await deptsRes.json() : { data: [] };
+
+  return {
+    employees: all.map((e) => ({
+      id: e.id,
+      emp_code: String(e.emp_code || ''),
+      first_name: e.first_name || '',
+      last_name: e.last_name || '',
+      nickname: e.nickname || '',
+      mobile: e.mobile || '',
+      card_no: e.card_no || '',
+      department: e.department?.id || e.department || 1,
+      areas: Array.isArray(e.area) ? e.area.map((a) => ({ id: a.id, area_name: a.area_name })) : [],
+      fingerprint: e.fingerprint || '-',
+      face: e.face || '-',
+      palm: e.palm || '-',
+    })),
+    areas: (areasJson.data || areasJson.results || []).map((a) => ({ id: a.id, area_code: a.area_code, area_name: a.area_name })),
+    departments: (deptsJson.data || deptsJson.results || []).map((d) => ({ id: d.id, dept_code: d.dept_code, dept_name: d.dept_name })),
+  };
+}
+
+export async function createBioTimeEmployee(payload) {
+  const emp_code = String(payload.emp_code || '').trim();
+  const first_name = String(payload.first_name || '').trim();
+  if (!emp_code || !first_name) throw new Error('emp_code and first_name are required');
+
+  const body = {
+    emp_code,
+    first_name,
+    last_name: String(payload.last_name || '').trim() || null,
+    nickname: String(payload.nickname || '').trim() || null,
+    mobile: String(payload.mobile || '').trim() || null,
+    card_no: String(payload.card_no || '').trim() || null,
+    department: Number(payload.department) || 1,
+    area: Array.isArray(payload.area) && payload.area.length ? payload.area.map(Number) : [2],
+  };
+  return biotimeRequest('/personnel/api/employees/', { method: 'POST', body: JSON.stringify(body) });
+}
+
+export async function updateBioTimeEmployee(bioId, payload) {
+  const id = Number(bioId);
+  if (!id) throw new Error('Invalid BioTime employee id');
+  const body = {};
+  if (payload.emp_code !== undefined) body.emp_code = String(payload.emp_code).trim();
+  if (payload.first_name !== undefined) body.first_name = String(payload.first_name).trim();
+  if (payload.last_name !== undefined) body.last_name = String(payload.last_name || '').trim() || null;
+  if (payload.nickname !== undefined) body.nickname = String(payload.nickname || '').trim() || null;
+  if (payload.mobile !== undefined) body.mobile = String(payload.mobile || '').trim() || null;
+  if (payload.card_no !== undefined) body.card_no = String(payload.card_no || '').trim() || null;
+  if (payload.department !== undefined) body.department = Number(payload.department) || 1;
+  if (Array.isArray(payload.area)) body.area = payload.area.map(Number);
+
+  return biotimeRequest(`/personnel/api/employees/${id}/`, { method: 'PATCH', body: JSON.stringify(body) });
+}
+
+export async function deleteBioTimeEmployee(bioId) {
+  const id = Number(bioId);
+  if (!id) throw new Error('Invalid BioTime employee id');
+  return biotimeRequest(`/personnel/api/employees/${id}/`, { method: 'DELETE' });
+}
