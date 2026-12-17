@@ -213,6 +213,18 @@ CREATE INDEX IF NOT EXISTS idx_hr_employees_status ON hr_employees(status);
 CREATE INDEX IF NOT EXISTS idx_hr_docs_expiry ON hr_employee_documents(expiry_date);
 CREATE INDEX IF NOT EXISTS idx_hr_attendance_date ON hr_attendance_logs(work_date);
 CREATE INDEX IF NOT EXISTS idx_hr_attendance_emp_date ON hr_attendance_logs(employee_id, work_date);
+
+CREATE TABLE IF NOT EXISTS hr_attendance_notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  employee_id INTEGER NOT NULL,
+  work_date TEXT NOT NULL,
+  note_type TEXT NOT NULL DEFAULT 'excused_absence',
+  reason TEXT NOT NULL DEFAULT '',
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT '',
+  UNIQUE(employee_id, work_date),
+  FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE CASCADE
+);
 CREATE INDEX IF NOT EXISTS idx_biotime_punches_date ON biotime_punches(work_date);
 CREATE INDEX IF NOT EXISTS idx_biotime_punches_code ON biotime_punches(biotime_code);
 CREATE INDEX IF NOT EXISTS idx_biotime_punches_emp_date ON biotime_punches(employee_id, work_date);

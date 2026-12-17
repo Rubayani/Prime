@@ -73,6 +73,20 @@ function runMigrations() {
       PRAGMA foreign_keys = ON;
     `);
   }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS hr_attendance_notes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      employee_id INTEGER NOT NULL,
+      work_date TEXT NOT NULL,
+      note_type TEXT NOT NULL DEFAULT 'excused_absence',
+      reason TEXT NOT NULL DEFAULT '',
+      updated_by TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT '',
+      UNIQUE(employee_id, work_date),
+      FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE CASCADE
+    );
+  `);
 }
 
 runMigrations();
@@ -595,6 +609,9 @@ export function getBootstrapData(user = { role_key: 'admin' }) {
   const attendance = canViewAtt
     ? db.prepare(`SELECT * FROM hr_attendance_logs ORDER BY work_date DESC, check_in DESC, id DESC LIMIT 1000`).all()
     : [];
+  const attendance_notes = canViewAtt
+    ? db.prepare(`SELECT * FROM hr_attendance_notes ORDER BY work_date DESC, id DESC LIMIT 1000`).all()
+    : [];
   const leaves = canViewLeaves ? db.prepare(`SELECT * FROM hr_leave_requests ORDER BY id DESC`).all() : [];
   const loans = canViewLoans ? db.prepare(`SELECT * FROM hr_employee_loans ORDER BY id DESC`).all() : [];
 
@@ -648,6 +665,7 @@ export function getBootstrapData(user = { role_key: 'admin' }) {
     employees,
     documents,
     attendance,
+    attendance_notes,
     leaves,
     loans,
     payroll_runs,

@@ -231,6 +231,10 @@ export const api = {
     return request('/hr/attendance', { method: 'POST', body: JSON.stringify(payload) });
   },
 
+  async saveAttendanceNote(payload) {
+    return request('/hr/attendance/note', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
   // Leaves
   async createLeave(payload) {
     return request('/hr/leaves', { method: 'POST', body: JSON.stringify(payload) });

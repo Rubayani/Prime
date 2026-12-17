@@ -681,6 +681,46 @@ const server = http.createServer(async (req, res) => {
       return sendJson(req, res, 201, { ok: true, data: getBootstrapData(user) });
     }
 
+    if (req.method === 'POST' && pathname === '/api/hr/attendance/note') {
+      if (!hasPermission(user.role_key, 'hr_attendance', 'can_create') && !hasPermission(user.role_key, 'hr_attendance', 'can_edit')) {
+        return sendJson(req, res, 403, { error: 'Forbidden' });
+      }
+      const raw = await readBody(req);
+      const empId = Number(raw?.employee_id);
+      const workDate = String(raw?.work_date || '').trim();
+      const noteType = String(raw?.note_type || 'excused_absence').trim();
+      const reason = String(raw?.reason || '').trim().slice(0, 300);
+
+      if (!empId || !/^\d{4}-\d{2}-\d{2}$/.test(workDate)) {
+        return sendJson(req, res, 400, { error: 'Valid employee_id and YYYY-MM-DD work_date required' });
+      }
+      const allowedTypes = new Set(['excused_absence', 'unexcused_absence', 'early_exit', 'sick', 'other']);
+      if (!allowedTypes.has(noteType)) {
+        return sendJson(req, res, 400, { error: 'Invalid note_type' });
+      }
+
+      const emp = db.prepare(`SELECT id, full_name_ar, full_name_en FROM hr_employees WHERE id = ?`).get(empId);
+      if (!emp) return sendJson(req, res, 404, { error: 'Employee not found' });
+
+      if (!reason) {
+        db.prepare(`DELETE FROM hr_attendance_notes WHERE employee_id = ? AND work_date = ?`).run(empId, workDate);
+        appendAudit(user.full_name_ar, user.full_name_en, 'hr_attendance', 'CLEAR_ATT_NOTE', `حذف سبب الحضور/الانصراف (${emp.full_name_ar} · ${workDate})`, `Cleared attendance reason (${emp.full_name_en} · ${workDate})`);
+      } else {
+        db.prepare(
+          `INSERT INTO hr_attendance_notes (employee_id, work_date, note_type, reason, updated_by, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(employee_id, work_date) DO UPDATE SET
+             note_type = excluded.note_type,
+             reason = excluded.reason,
+             updated_by = excluded.updated_by,
+             updated_at = excluded.updated_at`
+        ).run(empId, workDate, noteType, reason, user.full_name_ar || user.username, nowRiyadhStamp());
+        appendAudit(user.full_name_ar, user.full_name_en, 'hr_attendance', 'SAVE_ATT_NOTE', `حفظ سبب (${emp.full_name_ar} · ${workDate}): ${reason}`, `Saved attendance reason (${emp.full_name_en} · ${workDate})`);
+      }
+
+      return sendJson(req, res, 200, { ok: true, data: getBootstrapData(user) });
+    }
+
     // Leaves
     if (req.method === 'POST' && pathname === '/api/hr/leaves') {
       if (!requirePerm('hr_leaves', 'can_create')) return;
