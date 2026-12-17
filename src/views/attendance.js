@@ -3,7 +3,7 @@ import { t, bi, formatSAR } from '../i18n.js?v=8';
 import { api } from '../api.js?v=7';
 import { esc, debounce } from '../escape.js?v=5';
 import { calculateOvertimePay, calculateAttendanceMetrics } from '../helpers.js?v=5';
-import { renderTable, statusBadge, badge } from '../components/table.js?v=5';
+import { renderTable, statusBadge, badge } from '../components/table.js?v=6';
 import { openModal, closeModal, showToast } from '../components/modal.js?v=5';
 
 function getRiyadhDate(offsetDays = 0) {
@@ -136,25 +136,15 @@ export function renderAttendance() {
         },
       },
       {
-        label: '',
-        render: (r) => {
-          const canEditBio = can('hr_employees', 'can_edit');
-          const canEditNote = can('hr_attendance', 'can_create') || can('hr_attendance', 'can_edit');
-          const bioBtn = r.emp.biotime_code
-            ? canEditBio
-              ? `<button type="button" data-connect-emp="${Number(r.emp.id)}" title="${esc(t('att.change_bio'))}" class="text-[11px] text-ledger hover:underline ltr-num cursor-pointer">#${esc(r.emp.biotime_code)}</button>`
-              : `<span class="text-[11px] text-ink-muted ltr-num">#${esc(r.emp.biotime_code)}</span>`
-            : canEditBio
-              ? `<button type="button" data-connect-emp="${Number(r.emp.id)}" class="px-2 py-1 text-[11px] font-medium text-pine-900 bg-ledger-soft hover:bg-emerald-100 border border-ledger/25 rounded-xs cursor-pointer whitespace-nowrap">${t('att.connect_biotime')}</button>`
-              : '';
-          const noteBtn = canEditNote
-            ? `<button type="button" data-att-note="${Number(r.emp.id)}" class="px-2 py-1 text-[11px] font-medium text-ink bg-surface hover:bg-canvas border border-hairline rounded-xs cursor-pointer whitespace-nowrap">${r.note ? t('att.edit_reason') : t('att.add_reason')}</button>`
-            : '';
-          return `<div class="flex items-center gap-1.5 justify-end">${bioBtn}${noteBtn}</div>`;
-        },
+        label: t('att.biotime_code'),
+        render: (r) =>
+          r.emp.biotime_code
+            ? `<span class="text-[11px] text-ink-muted ltr-num">#${esc(r.emp.biotime_code)}</span>`
+            : `<span class="text-[11px] text-amber-700">${esc(t('att.unlinked'))}</span>`,
       },
     ],
     rows: filtered,
+    rowAttrs: (r) => `data-att-row="${Number(r.emp.id)}" class="cursor-pointer"`,
   });
 
   const bio = biotime_status || {};
@@ -428,10 +418,23 @@ function scoreNameMatch(emp, bioName) {
   return Math.min(99, score);
 }
 
-  document.querySelectorAll('[data-connect-emp]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const emp = state.data.employees.find((e) => e.id === Number(btn.dataset.connectEmp));
+  document.querySelectorAll('[data-att-row]').forEach((tr) => {
+    tr.addEventListener('click', () => {
+      const emp = state.data.employees.find((e) => e.id === Number(tr.dataset.attRow));
       if (!emp) return;
+
+      const canEditBio = can('hr_employees', 'can_edit');
+      const canEditNote = can('hr_attendance', 'can_create') || can('hr_attendance', 'can_edit');
+      if (!canEditBio && !canEditNote) return;
+
+      const existingNote = (state.data.attendance_notes || []).find(
+        (n) => n.employee_id === emp.id && n.work_date === selectedDate
+      );
+      const hasLog = (state.data.attendance || []).some(
+        (a) => a.employee_id === emp.id && a.work_date === selectedDate
+      );
+      const defaultType = existingNote?.note_type || (hasLog ? 'early_exit' : 'excused_absence');
+
       const badges = (state.data.unlinked_biotime_badges || []).map((b) => ({
         ...b,
         score: scoreNameMatch(emp, b.bio_name),
@@ -457,15 +460,40 @@ function scoreNameMatch(emp, bioName) {
               .join('')
           : `<div class="px-3 py-4 text-center text-xs text-ink-muted">${esc(t('common.empty'))}</div>`;
 
-      openModal({
-        title: `${t('att.connect_biotime')}: ${state.lang === 'en' ? emp.full_name_en || emp.full_name_ar : emp.full_name_ar}`,
-        size: 'md',
-        bodyHtml: `
-          <form id="connect-emp-form" class="space-y-3.5 text-sm">
+      const noteSectionHtml = canEditNote
+        ? `
+          <form id="att-note-form" class="space-y-3 text-sm pb-4 border-b border-hairline">
+            <div class="text-xs font-bold text-ink">${esc(t('att.reason_title'))} (${esc(selectedDate)})</div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('att.note_type')}</label>
+              <select name="note_type" class="w-full px-3 py-2 border border-hairline rounded-xs bg-surface">
+                ${['excused_absence', 'unexcused_absence', 'early_exit', 'sick', 'other']
+                  .map((nt) => `<option value="${nt}" ${defaultType === nt ? 'selected' : ''}>${t('att.note_' + nt)}</option>`)
+                  .join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">${t('leave.reason')}</label>
+              <textarea name="reason" rows="2" maxlength="300" placeholder="${esc(t('att.reason_placeholder'))}" class="w-full px-3 py-2 border border-hairline rounded-xs">${esc(existingNote?.reason || '')}</textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="btn btn-primary">${esc(t('common.save'))}</button>
+            </div>
+          </form>
+        `
+        : '';
+
+      const bioSectionHtml = canEditBio
+        ? `
+          <form id="connect-emp-form" class="space-y-3 text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-ink">${esc(emp.biotime_code ? t('att.change_bio') : t('att.connect_biotime'))}</span>
+              ${emp.biotime_code ? `<button type="button" id="unlink-bio-btn" class="text-xs font-semibold text-red-700 hover:underline cursor-pointer">${esc(t('att.unlink_bio'))}</button>` : ''}
+            </div>
             ${
               topEstimates.length
                 ? `<div>
-                    <div class="text-xs font-semibold text-ink mb-1.5">${esc(t('att.estimated_matches'))}</div>
+                    <div class="text-xs font-medium text-ink-muted mb-1">${esc(t('att.estimated_matches'))}</div>
                     <div class="border border-hairline rounded-xs overflow-hidden bg-surface">
                       ${renderBadgeRows(topEstimates)}
                     </div>
@@ -477,24 +505,46 @@ function scoreNameMatch(emp, bioName) {
                 ? `<div>
                     <label class="block text-xs font-medium mb-1">${esc(t('att.all_unlinked_badges'))} (${badges.length})</label>
                     <input id="connect-badge-search" type="search" placeholder="${esc(t('att.search_badge'))}" class="w-full px-3 py-1.5 mb-1.5 text-xs border border-hairline rounded-xs bg-surface" />
-                    <div id="connect-badge-list" class="border border-hairline rounded-xs max-h-48 overflow-y-auto bg-surface">
+                    <div id="connect-badge-list" class="border border-hairline rounded-xs max-h-40 overflow-y-auto bg-surface">
                       ${renderBadgeRows(badges)}
                     </div>
                   </div>`
                 : ''
             }
-            <div>
-              <label class="block text-xs font-medium mb-1">${t('att.or_enter_badge')}</label>
-              <input id="connect-badge-input" name="biotime_code" required value="${emp.biotime_code ? esc(emp.biotime_code) : topEstimates[0] ? esc(topEstimates[0].biotime_code) : ''}" placeholder="e.g. 1, 10, 100001" class="w-full px-3 py-2 border border-hairline rounded-xs ltr-num" />
+            <div class="flex items-end gap-2">
+              <div class="flex-1">
+                <label class="block text-xs font-medium mb-1">${t('att.or_enter_badge')}</label>
+                <input id="connect-badge-input" name="biotime_code" required value="${emp.biotime_code ? esc(emp.biotime_code) : topEstimates[0] ? esc(topEstimates[0].biotime_code) : ''}" placeholder="e.g. 1, 10, 100001" class="w-full px-3 py-2 border border-hairline rounded-xs ltr-num" />
+              </div>
+              <button type="submit" class="btn btn-primary">${esc(t('common.save'))}</button>
             </div>
           </form>
-        `,
-        footerHtml: `
-          ${emp.biotime_code ? `<button type="button" id="unlink-bio-btn" class="px-3 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xs cursor-pointer mr-auto">${t('att.unlink_bio')}</button>` : ''}
-          <button type="button" data-modal-close class="btn btn-quiet">${t('common.cancel')}</button>
-          <button type="submit" form="connect-emp-form" class="btn btn-primary">${t('common.save')}</button>
-        `,
+        `
+        : '';
+
+      openModal({
+        title: `${bi(emp.full_name_ar, emp.full_name_en)} (${esc(emp.emp_code)})`,
+        size: 'md',
+        bodyHtml: `<div class="space-y-4">${noteSectionHtml}${bioSectionHtml}</div>`,
+        footerHtml: `<button type="button" data-modal-close class="btn btn-quiet">${t('common.close')}</button>`,
         onMount(backdrop) {
+          backdrop.querySelector('#att-note-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            try {
+              await api.saveAttendanceNote({
+                employee_id: emp.id,
+                work_date: selectedDate,
+                note_type: fd.note_type,
+                reason: fd.reason,
+              });
+              closeModal();
+              showToast(t('att.note_saved'));
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          });
+
           const inp = backdrop.querySelector('#connect-badge-input');
           const searchInp = backdrop.querySelector('#connect-badge-search');
           const listEl = backdrop.querySelector('#connect-badge-list');
@@ -512,6 +562,7 @@ function scoreNameMatch(emp, bioName) {
           const bindPickers = (container) => {
             container.querySelectorAll('[data-pick-badge]').forEach((row) => {
               row.addEventListener('click', () => {
+                if (!inp) return;
                 inp.value = row.dataset.pickBadge;
                 inp.focus();
               });
@@ -533,71 +584,14 @@ function scoreNameMatch(emp, bioName) {
             });
           }
 
-          backdrop.querySelector('#connect-emp-form').addEventListener('submit', async (e) => {
+          backdrop.querySelector('#connect-emp-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const code = inp.value.trim();
+            const code = inp?.value.trim();
             if (!code) return;
             try {
               await api.assignEmployeeShift(emp.id, emp.shift_id, code);
               closeModal();
               showToast(t('att.linked_toast'));
-            } catch (err) {
-              showToast(err.message, 'error');
-            }
-          });
-        },
-      });
-    });
-  });
-
-  document.querySelectorAll('[data-att-note]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const emp = state.data.employees.find((e) => e.id === Number(btn.dataset.attNote));
-      if (!emp) return;
-      const existing = (state.data.attendance_notes || []).find(
-        (n) => n.employee_id === emp.id && n.work_date === selectedDate
-      );
-      const hasLog = (state.data.attendance || []).some(
-        (a) => a.employee_id === emp.id && a.work_date === selectedDate
-      );
-      const defaultType = existing?.note_type || (hasLog ? 'early_exit' : 'excused_absence');
-
-      openModal({
-        title: `${t('att.reason_title')} — ${bi(emp.full_name_ar, emp.full_name_en)} (${selectedDate})`,
-        size: 'sm',
-        bodyHtml: `
-          <form id="att-note-form" class="space-y-3.5 text-sm">
-            <div>
-              <label class="block text-xs font-medium mb-1">${t('att.note_type')}</label>
-              <select name="note_type" class="w-full px-3 py-2 border border-hairline rounded-xs bg-surface">
-                ${['excused_absence', 'unexcused_absence', 'early_exit', 'sick', 'other']
-                  .map((nt) => `<option value="${nt}" ${defaultType === nt ? 'selected' : ''}>${t('att.note_' + nt)}</option>`)
-                  .join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">${t('leave.reason')}</label>
-              <textarea name="reason" rows="3" maxlength="300" placeholder="${esc(t('att.reason_placeholder'))}" class="w-full px-3 py-2 border border-hairline rounded-xs">${esc(existing?.reason || '')}</textarea>
-            </div>
-          </form>
-        `,
-        footerHtml: `
-          <button type="button" data-modal-close class="btn btn-quiet">${t('common.cancel')}</button>
-          <button type="submit" form="att-note-form" class="btn btn-primary">${t('common.save')}</button>
-        `,
-        onMount(backdrop) {
-          backdrop.querySelector('#att-note-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const fd = Object.fromEntries(new FormData(e.target).entries());
-            try {
-              await api.saveAttendanceNote({
-                employee_id: emp.id,
-                work_date: selectedDate,
-                note_type: fd.note_type,
-                reason: fd.reason,
-              });
-              closeModal();
-              showToast(t('att.note_saved'));
             } catch (err) {
               showToast(err.message, 'error');
             }

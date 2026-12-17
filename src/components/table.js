@@ -31,7 +31,7 @@ export function statusBadge(status) {
   return badge(t(key), tone);
 }
 
-export function renderTable({ columns, rows, emptyText }) {
+export function renderTable({ columns, rows, emptyText, rowAttrs }) {
   if (!rows || rows.length === 0) {
     return `
       <div class="panel py-10 text-center text-sm text-ink-muted">
@@ -47,7 +47,7 @@ export function renderTable({ columns, rows, emptyText }) {
   const body = rows
     .map(
       (row) => `
-      <tr>
+      <tr ${typeof rowAttrs === 'function' ? rowAttrs(row) : ''}>
         ${columns.map((col) => `<td class="${col.tdClass || ''}">${col.render(row)}</td>`).join('')}
       </tr>`
     )
