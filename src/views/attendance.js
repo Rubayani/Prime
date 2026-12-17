@@ -1,5 +1,5 @@
 import { state, can } from '../state.js?v=5';
-import { t, bi, formatSAR } from '../i18n.js?v=5';
+import { t, bi, formatSAR } from '../i18n.js?v=6';
 import { api } from '../api.js?v=5';
 import { esc, debounce } from '../escape.js?v=5';
 import { calculateOvertimePay, calculateAttendanceMetrics } from '../helpers.js?v=5';
@@ -301,49 +301,205 @@ export function bindAttendanceEvents(rerender) {
     });
   }
 
+// Cross-script Arabic <-> English phonetic & token matcher for BioTime linking
+const AR_LATIN_MAP = {
+  ا: 'a', أ: 'a', إ: 'a', آ: 'a', ى: 'a', ع: 'a',
+  ب: 'b', ت: 't', ط: 't', ث: 'th', ج: 'j', ح: 'h', ه: 'h', ة: 'h',
+  خ: 'kh', د: 'd', ض: 'd', ذ: 'z', ز: 'z', ظ: 'z', ر: 'r',
+  س: 's', ص: 's', ش: 'sh', غ: 'gh', ف: 'f', ق: 'q', ك: 'k',
+  ل: 'l', م: 'm', ن: 'n', و: 'w', ؤ: 'w', ي: 'y', ئ: 'y',
+};
+
+function normArabic(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/[^a-z0-9\u0600-\u06FF\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function toLatinPhonetic(str) {
+  let out = '';
+  for (const ch of normArabic(str)) {
+    out += AR_LATIN_MAP[ch] || ch;
+  }
+  return out
+    .replace(/\b(al|el)-?/g, ' ')
+    .replace(/ph/g, 'f')
+    .replace(/kh/g, 'h')
+    .replace(/gh/g, 'g')
+    .replace(/sh/g, 's')
+    .replace(/th/g, 't')
+    .replace(/q/g, 'k')
+    .replace(/z/g, 'z')
+    .replace(/oo|ou/g, 'u')
+    .replace(/ee|ea/g, 'i')
+    .replace(/(.)\1+/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function consonantSkeleton(str) {
+  return toLatinPhonetic(str).replace(/[aeiouwy\s]/g, '');
+}
+
+function editSim(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (a.includes(b) || b.includes(a)) {
+    return Math.min(a.length, b.length) / Math.max(a.length, b.length) * 0.92;
+  }
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return Math.max(0, 1 - dp[m][n] / Math.max(m, n));
+}
+
+function scoreNameMatch(emp, bioName) {
+  if (!bioName) return 0;
+  const empNorm = normArabic(`${emp.full_name_ar || ''} ${emp.full_name_en || ''}`);
+  const bioNorm = normArabic(bioName);
+  const empTokens = new Set([
+    ...empNorm.split(' ').filter((w) => w.length >= 2),
+    ...toLatinPhonetic(empNorm).split(' ').filter((w) => w.length >= 2),
+  ]);
+  const bioTokens = [
+    ...bioNorm.split(' ').filter((w) => w.length >= 2),
+    ...toLatinPhonetic(bioNorm).split(' ').filter((w) => w.length >= 2),
+  ];
+  if (!empTokens.size || !bioTokens.length) return 0;
+
+  let bestTokenScore = 0;
+  let matchedCount = 0;
+  for (const bt of bioTokens) {
+    const bSkel = consonantSkeleton(bt);
+    let localBest = 0;
+    for (const et of empTokens) {
+      if (bt === et) {
+        localBest = 1;
+        break;
+      }
+      const s1 = editSim(bt, et);
+      const s2 = bSkel.length >= 2 ? editSim(bSkel, consonantSkeleton(et)) * 0.95 : 0;
+      localBest = Math.max(localBest, s1, s2);
+    }
+    if (localBest >= 0.72) matchedCount += 1;
+    bestTokenScore = Math.max(bestTokenScore, localBest);
+  }
+  const coverage = matchedCount / Math.max(1, bioNorm.split(' ').length);
+  const score = Math.round((bestTokenScore * 0.72 + Math.min(1, coverage) * 0.28) * 100);
+  return Math.min(99, score);
+}
+
   document.querySelectorAll('[data-connect-emp]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const emp = state.data.employees.find((e) => e.id === Number(btn.dataset.connectEmp));
       if (!emp) return;
-      const badges = state.data.unlinked_biotime_badges || [];
-      const badgeOpts = badges
-        .map((b) => `<option value="${esc(b.biotime_code)}">#${esc(b.biotime_code)} — ${esc(b.bio_name || '—')} (${Number(b.punch_count)})</option>`)
-        .join('');
+      const badges = (state.data.unlinked_biotime_badges || []).map((b) => ({
+        ...b,
+        score: scoreNameMatch(emp, b.bio_name),
+      }));
+      const topEstimates = [...badges]
+        .filter((b) => b.score >= 55)
+        .sort((a, b) => b.score - a.score || b.punch_count - a.punch_count)
+        .slice(0, 4);
+
+      const renderBadgeRows = (list) =>
+        list.length
+          ? list
+              .map(
+                (b) => `
+              <button type="button" data-pick-badge="${esc(b.biotime_code)}" class="w-full px-3 py-2 text-start flex items-center justify-between gap-2 border-b border-hairline last:border-b-0 hover:bg-canvas cursor-pointer">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-ink truncate">${esc(b.bio_name || '—')}</div>
+                  <div class="text-[11px] text-ink-muted ltr-num">#${esc(b.biotime_code)} · ${Number(b.punch_count)} ${esc(t('att.punches'))}</div>
+                </div>
+                ${b.score >= 55 ? `<span class="badge ${b.score >= 80 ? 'badge-ok' : 'badge-warn'} ltr-num">${b.score}%</span>` : ''}
+              </button>`
+              )
+              .join('')
+          : `<div class="px-3 py-4 text-center text-xs text-ink-muted">${esc(t('common.empty'))}</div>`;
 
       openModal({
         title: `${t('att.connect_biotime')}: ${state.lang === 'en' ? emp.full_name_en || emp.full_name_ar : emp.full_name_ar}`,
-        size: 'sm',
+        size: 'md',
         bodyHtml: `
           <form id="connect-emp-form" class="space-y-3.5 text-sm">
             ${
+              topEstimates.length
+                ? `<div>
+                    <div class="text-xs font-semibold text-ink mb-1.5">${esc(t('att.estimated_matches'))}</div>
+                    <div class="border border-hairline rounded-xs overflow-hidden bg-surface">
+                      ${renderBadgeRows(topEstimates)}
+                    </div>
+                  </div>`
+                : ''
+            }
+            ${
               badges.length
                 ? `<div>
-                    <label class="block text-xs font-medium mb-1">${t('att.select_badge')}</label>
-                    <select id="connect-badge-select" class="w-full px-3 py-2 border border-hairline rounded-md bg-surface">
-                      <option value="">— ${t('att.select_badge')} —</option>
-                      ${badgeOpts}
-                    </select>
+                    <label class="block text-xs font-medium mb-1">${esc(t('att.all_unlinked_badges'))} (${badges.length})</label>
+                    <input id="connect-badge-search" type="search" placeholder="${esc(t('att.search_badge'))}" class="w-full px-3 py-1.5 mb-1.5 text-xs border border-hairline rounded-xs bg-surface" />
+                    <div id="connect-badge-list" class="border border-hairline rounded-xs max-h-48 overflow-y-auto bg-surface">
+                      ${renderBadgeRows(badges)}
+                    </div>
                   </div>`
                 : ''
             }
             <div>
               <label class="block text-xs font-medium mb-1">${t('att.or_enter_badge')}</label>
-              <input id="connect-badge-input" name="biotime_code" required placeholder="e.g. 1, 10, 100001" class="w-full px-3 py-2 border border-hairline rounded-md ltr-num" />
+              <input id="connect-badge-input" name="biotime_code" required value="${topEstimates[0] ? esc(topEstimates[0].biotime_code) : ''}" placeholder="e.g. 1, 10, 100001" class="w-full px-3 py-2 border border-hairline rounded-xs ltr-num" />
             </div>
           </form>
         `,
         footerHtml: `
-          <button type="button" data-modal-close class="px-4 py-2 text-sm border border-hairline rounded-md hover:bg-canvas cursor-pointer">${t('common.cancel')}</button>
-          <button type="submit" form="connect-emp-form" class="px-4 py-2 text-sm font-semibold text-white bg-ledger hover:bg-ledger-hover rounded-md cursor-pointer">${t('common.save')}</button>
+          <button type="button" data-modal-close class="btn btn-quiet">${t('common.cancel')}</button>
+          <button type="submit" form="connect-emp-form" class="btn btn-primary">${t('common.save')}</button>
         `,
         onMount(backdrop) {
-          const sel = backdrop.querySelector('#connect-badge-select');
           const inp = backdrop.querySelector('#connect-badge-input');
-          if (sel && inp) {
-            sel.addEventListener('change', () => {
-              if (sel.value) inp.value = sel.value;
+          const searchInp = backdrop.querySelector('#connect-badge-search');
+          const listEl = backdrop.querySelector('#connect-badge-list');
+
+          const bindPickers = (container) => {
+            container.querySelectorAll('[data-pick-badge]').forEach((row) => {
+              row.addEventListener('click', () => {
+                inp.value = row.dataset.pickBadge;
+                inp.focus();
+              });
+            });
+          };
+          bindPickers(backdrop);
+
+          if (searchInp && listEl) {
+            searchInp.addEventListener('input', () => {
+              const q = searchInp.value.trim().toLowerCase();
+              const qPhon = toLatinPhonetic(q);
+              const filtered = badges.filter((b) => {
+                if (!q) return true;
+                const hay = `${b.biotime_code} ${b.bio_name || ''} ${toLatinPhonetic(b.bio_name || '')}`.toLowerCase();
+                return hay.includes(q) || (qPhon && hay.includes(qPhon));
+              });
+              listEl.innerHTML = renderBadgeRows(filtered);
+              bindPickers(listEl);
             });
           }
+
           backdrop.querySelector('#connect-emp-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const code = inp.value.trim();
@@ -365,30 +521,79 @@ export function bindAttendanceEvents(rerender) {
     btn.addEventListener('click', () => {
       const code = btn.dataset.linkBadge;
       const bioName = btn.dataset.linkName;
-      const empOpts = state.data.employees
-        .map((e) => `<option value="${Number(e.id)}">${esc(e.emp_code)} — ${bi(e.full_name_ar, e.full_name_en)}${e.biotime_code ? ` (#${esc(e.biotime_code)})` : ''}</option>`)
-        .join('');
+      const scoredEmps = state.data.employees
+        .map((e) => ({ ...e, score: scoreNameMatch(e, bioName) }))
+        .sort((a, b) => b.score - a.score);
+
+      const renderEmpRows = (list) =>
+        list.length
+          ? list
+              .map(
+                (e) => `
+              <button type="button" data-pick-emp="${Number(e.id)}" class="w-full px-3 py-2 text-start flex items-center justify-between gap-2 border-b border-hairline last:border-b-0 hover:bg-canvas cursor-pointer">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-ink truncate">${bi(e.full_name_ar, e.full_name_en)}</div>
+                  <div class="text-[11px] text-ink-muted ltr-num">${esc(e.emp_code)}${e.biotime_code ? ` · #${esc(e.biotime_code)}` : ''}</div>
+                </div>
+                ${e.score >= 55 ? `<span class="badge ${e.score >= 80 ? 'badge-ok' : 'badge-warn'} ltr-num">${e.score}%</span>` : ''}
+              </button>`
+              )
+              .join('')
+          : `<div class="px-3 py-4 text-center text-xs text-ink-muted">${esc(t('common.empty'))}</div>`;
 
       openModal({
         title: `${t('att.link_emp')}: ${bioName || ''} (#${code})`,
-        size: 'sm',
+        size: 'md',
         bodyHtml: `
           <form id="link-badge-form" class="space-y-3 text-sm">
             <div class="text-xs text-ink-muted">${t('att.biotime_code')}: <strong class="ltr-num text-ink">#${esc(code)}</strong> (${esc(bioName || '—')})</div>
             <div>
-              <label class="block text-xs font-medium mb-1">${t('emp.name')}</label>
-              <select name="employee_id" class="w-full px-3 py-2 border border-hairline rounded-md bg-surface">${empOpts}</select>
+              <input id="link-emp-search" type="search" placeholder="${esc(t('att.search_emp'))}" class="w-full px-3 py-1.5 mb-1.5 text-xs border border-hairline rounded-xs bg-surface" />
+              <div id="link-emp-list" class="border border-hairline rounded-xs max-h-60 overflow-y-auto bg-surface">
+                ${renderEmpRows(scoredEmps)}
+              </div>
+              <input type="hidden" id="link-emp-id" name="employee_id" value="${scoredEmps[0] ? Number(scoredEmps[0].id) : ''}" />
+              <div id="link-emp-selected" class="mt-2 text-xs font-semibold text-ledger">${scoredEmps[0] ? `${esc(scoredEmps[0].emp_code)} — ${bi(scoredEmps[0].full_name_ar, scoredEmps[0].full_name_en)}` : ''}</div>
             </div>
           </form>
         `,
         footerHtml: `
-          <button type="button" data-modal-close class="px-4 py-2 text-sm border border-hairline rounded-md hover:bg-canvas cursor-pointer">${t('common.cancel')}</button>
-          <button type="submit" form="link-badge-form" class="px-4 py-2 text-sm font-semibold text-white bg-ledger hover:bg-ledger-hover rounded-md cursor-pointer">${t('common.save')}</button>
+          <button type="button" data-modal-close class="btn btn-quiet">${t('common.cancel')}</button>
+          <button type="submit" form="link-badge-form" class="btn btn-primary">${t('common.save')}</button>
         `,
         onMount(backdrop) {
+          const searchInp = backdrop.querySelector('#link-emp-search');
+          const listEl = backdrop.querySelector('#link-emp-list');
+          const hiddenId = backdrop.querySelector('#link-emp-id');
+          const selLabel = backdrop.querySelector('#link-emp-selected');
+
+          const bindEmpPickers = (container) => {
+            container.querySelectorAll('[data-pick-emp]').forEach((row) => {
+              row.addEventListener('click', () => {
+                const e = state.data.employees.find((x) => x.id === Number(row.dataset.pickEmp));
+                if (!e) return;
+                hiddenId.value = String(e.id);
+                selLabel.innerHTML = `${esc(e.emp_code)} — ${bi(e.full_name_ar, e.full_name_en)}`;
+              });
+            });
+          };
+          bindEmpPickers(backdrop);
+
+          searchInp?.addEventListener('input', () => {
+            const q = searchInp.value.trim().toLowerCase();
+            const qPhon = toLatinPhonetic(q);
+            const filtered = scoredEmps.filter((e) => {
+              if (!q) return true;
+              const hay = `${e.emp_code} ${e.full_name_ar} ${e.full_name_en} ${toLatinPhonetic(e.full_name_ar)}`.toLowerCase();
+              return hay.includes(q) || (qPhon && hay.includes(qPhon));
+            });
+            listEl.innerHTML = renderEmpRows(filtered);
+            bindEmpPickers(listEl);
+          });
+
           backdrop.querySelector('#link-badge-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const empId = Number(new FormData(e.target).get('employee_id'));
+            const empId = Number(hiddenId.value);
             const emp = state.data.employees.find((x) => x.id === empId);
             if (!emp) return;
             try {

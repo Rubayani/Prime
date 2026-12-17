@@ -186,6 +186,11 @@ const dict = {
   'att.manual': { ar: 'يدوي', en: 'Manual' },
   'att.unlinked': { ar: 'غير مرتبط', en: 'Unlinked badge' },
   'att.biotime_code': { ar: 'رقم البصمة (BioTime)', en: 'BioTime Badge Code' },
+  'att.search_badge': { ar: 'ابحث بالاسم أو رقم البصمة...', en: 'Search BioTime name or badge #...' },
+  'att.search_emp': { ar: 'ابحث باسم الموظف أو رقمه...', en: 'Search employee name or code...' },
+  'att.estimated_matches': { ar: 'أقرب التقديرات حسب الاسم', en: 'Estimated Matches by Name' },
+  'att.all_unlinked_badges': { ar: 'البصمات غير المرتبطة', en: 'Unlinked Badges' },
+  'att.match_pct': { ar: 'تطابق', en: 'match' },
 
   // Leaves
   'leave.add': { ar: 'طلب إجازة', en: 'Request Leave' },
