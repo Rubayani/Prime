@@ -402,7 +402,8 @@
     const totalFiltered = td ? td.total : (activeMeta?.row_count || 0);
     const pageStart = totalFiltered ? state.offset + 1 : 0;
     const pageEnd = Math.min(totalFiltered, state.offset + rows.length);
-    const canWipe = state.selectedTable && state.selectedTable !== 'users';
+    const canWipe = state.selectedTable && state.selectedTable !== 'users' && state.selectedTable !== 'audit_logs';
+    const isImmutable = state.selectedTable === 'audit_logs';
 
     app.innerHTML = `
       <div class="app-shell">
@@ -497,7 +498,7 @@
                 <span class="mono" style="font-size:11.5px;color:var(--ink-muted)">${pageStart}–${pageEnd} / ${totalFiltered}</span>
               </div>
               <div class="toolbar-group">
-                <button type="button" id="add-row-btn" class="btn btn-primary">${esc(t('btn.add_row'))}</button>
+                ${!isImmutable ? `<button type="button" id="add-row-btn" class="btn btn-primary">${esc(t('btn.add_row'))}</button>` : ''}
                 <button type="button" id="prev-btn" class="btn btn-quiet" ${state.offset === 0 ? 'disabled' : ''}>${esc(t('btn.prev'))}</button>
                 <button type="button" id="next-btn" class="btn btn-quiet" ${state.offset + state.limit >= totalFiltered ? 'disabled' : ''}>${esc(t('btn.next'))}</button>
                 <button type="button" id="export-btn" class="btn btn-quiet" ${rows.length ? '' : 'disabled'}>${esc(t('btn.export'))}</button>

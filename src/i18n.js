@@ -1,5 +1,5 @@
-import { state } from './state.js?v=5';
-import { esc } from './escape.js?v=5';
+import { state } from './state.js?v=12';
+import { esc } from './escape.js?v=12';
 
 const dict = {
   // Brand & Shell

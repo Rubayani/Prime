@@ -1,10 +1,10 @@
-import { state, can } from '../state.js?v=5';
-import { t, bi } from '../i18n.js?v=5';
-import { api } from '../api.js?v=5';
-import { esc } from '../escape.js?v=5';
-import { daysUntil } from './dashboard.js?v=5';
-import { renderTable, badge } from '../components/table.js?v=5';
-import { openModal, closeModal, showToast } from '../components/modal.js?v=5';
+import { state, can } from '../state.js?v=12';
+import { t, bi } from '../i18n.js?v=12';
+import { api } from '../api.js?v=12';
+import { esc } from '../escape.js?v=12';
+import { daysUntil } from './dashboard.js?v=12';
+import { renderTable, badge } from '../components/table.js?v=12';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=12';
 
 let docFilter = 'all';
 

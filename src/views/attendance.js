@@ -1,10 +1,10 @@
-import { state, can } from '../state.js?v=5';
-import { t, bi } from '../i18n.js?v=9';
-import { api } from '../api.js?v=7';
-import { esc, debounce } from '../escape.js?v=5';
-import { calculateShiftDurationHours } from '../helpers.js?v=5';
-import { renderTable, statusBadge, badge } from '../components/table.js?v=6';
-import { openModal, closeModal, showToast } from '../components/modal.js?v=5';
+import { state, can } from '../state.js?v=12';
+import { t, bi } from '../i18n.js?v=12';
+import { api } from '../api.js?v=12';
+import { esc, debounce } from '../escape.js?v=12';
+import { calculateShiftDurationHours } from '../helpers.js?v=12';
+import { renderTable, statusBadge, badge } from '../components/table.js?v=12';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=12';
 
 function getRiyadhDate(offsetDays = 0) {
   const d = new Date(Date.now() + 3 * 3600 * 1000 + offsetDays * 86400 * 1000);

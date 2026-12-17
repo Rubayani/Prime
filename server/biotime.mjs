@@ -390,11 +390,23 @@ export function stopBioTimeScheduler() {
 // ---------------------------------------------------------------------------
 // BioTime 8.5 Personnel Management (http://192.168.1.41:8081)
 // ---------------------------------------------------------------------------
-async function biotimeRequest(endpoint, options = {}) {
+let cachedBioToken = '';
+let cachedBioTokenExp = 0;
+
+async function getCachedBioToken(forceRefresh = false) {
+  if (!forceRefresh && cachedBioToken && Date.now() < cachedBioTokenExp) {
+    return cachedBioToken;
+  }
+  cachedBioToken = await fetchBioTimeToken();
+  cachedBioTokenExp = Date.now() + 10 * 60 * 1000;
+  return cachedBioToken;
+}
+
+async function biotimeRequest(endpoint, options = {}, retried = false) {
   if (!BIOTIME_USERNAME || !BIOTIME_PASSWORD) {
     throw new Error('BIOTIME_USERNAME / BIOTIME_PASSWORD not configured');
   }
-  const token = await fetchBioTimeToken();
+  const token = await getCachedBioToken(retried);
   const res = await fetch(`${BIOTIME_URL}${endpoint}`, {
     ...options,
     headers: {
@@ -404,6 +416,9 @@ async function biotimeRequest(endpoint, options = {}) {
     },
     signal: AbortSignal.timeout(15000),
   });
+  if (res.status === 401 && !retried) {
+    return biotimeRequest(endpoint, options, true);
+  }
   if (res.status === 204) return { ok: true };
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -414,7 +429,7 @@ async function biotimeRequest(endpoint, options = {}) {
 }
 
 export async function listBioTimeEmployees() {
-  const token = await fetchBioTimeToken();
+  const token = await getCachedBioToken();
   const headers = { Authorization: `JWT ${token}`, 'Content-Type': 'application/json' };
 
   const all = [];

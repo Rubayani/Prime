@@ -86,6 +86,10 @@ function runMigrations() {
       UNIQUE(employee_id, work_date),
       FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE CASCADE
     );
+    CREATE INDEX IF NOT EXISTS idx_hr_att_notes_date ON hr_attendance_notes(work_date);
+    CREATE INDEX IF NOT EXISTS idx_hr_loans_emp_status ON hr_employee_loans(employee_id, status);
+    CREATE INDEX IF NOT EXISTS idx_biotime_emp ON biotime_punches(employee_id);
+    PRAGMA optimize;
   `);
 }
 

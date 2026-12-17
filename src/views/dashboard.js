@@ -1,7 +1,7 @@
-import { state, can } from '../state.js?v=5';
-import { t, bi, formatSAR, formatNumber } from '../i18n.js?v=5';
-import { esc } from '../escape.js?v=5';
-import { badge, statusBadge } from '../components/table.js?v=5';
+import { state, can } from '../state.js?v=12';
+import { t, bi, formatSAR, formatNumber } from '../i18n.js?v=12';
+import { esc } from '../escape.js?v=12';
+import { badge, statusBadge } from '../components/table.js?v=12';
 
 function getRiyadhDate(offsetDays = 0) {
   return new Date(Date.now() + 3 * 3600 * 1000 + offsetDays * 86400 * 1000).toISOString().slice(0, 10);

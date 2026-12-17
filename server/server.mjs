@@ -878,6 +878,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && dbRowPostMatch) {
       if (user.role_key !== 'admin') return sendJson(req, res, 403, { error: 'Admin access required' });
       const reqTable = dbRowPostMatch[1];
+      if (reqTable === 'audit_logs') return sendJson(req, res, 403, { error: 'Audit logs are immutable' });
       const exists = db
         .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ? AND name NOT LIKE 'sqlite_%'`)
         .get(reqTable);
@@ -928,6 +929,7 @@ const server = http.createServer(async (req, res) => {
     if (dbRowItemMatch && (req.method === 'PATCH' || req.method === 'DELETE')) {
       if (user.role_key !== 'admin') return sendJson(req, res, 403, { error: 'Admin access required' });
       const reqTable = dbRowItemMatch[1];
+      if (reqTable === 'audit_logs') return sendJson(req, res, 403, { error: 'Audit logs are immutable' });
       const rowId = Number(dbRowItemMatch[2]);
       const exists = db
         .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ? AND name NOT LIKE 'sqlite_%'`)
@@ -938,9 +940,15 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'DELETE') {
         if (exists.name === 'users') {
-          const targetUser = db.prepare(`SELECT id FROM users WHERE rowid = ?`).get(rowId);
+          const targetUser = db.prepare(`SELECT id, role_key, is_active FROM users WHERE rowid = ?`).get(rowId);
           if (targetUser && targetUser.id === user.id) {
             return sendJson(req, res, 400, { error: 'Cannot delete your own active admin account' });
+          }
+          if (targetUser && targetUser.role_key === 'admin' && targetUser.is_active) {
+            const adminCount = db.prepare(`SELECT COUNT(*) AS c FROM users WHERE role_key = 'admin' AND is_active = 1`).get().c;
+            if (adminCount <= 1) {
+              return sendJson(req, res, 400, { error: 'Cannot delete the last active admin account' });
+            }
           }
         }
         try {
@@ -991,8 +999,8 @@ const server = http.createServer(async (req, res) => {
         .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ? AND name NOT LIKE 'sqlite_%'`)
         .get(reqTable);
       if (!exists) return sendJson(req, res, 404, { error: 'Table not found' });
-      if (exists.name === 'users') {
-        return sendJson(req, res, 400, { error: 'Cannot wipe users table' });
+      if (exists.name === 'users' || exists.name === 'audit_logs') {
+        return sendJson(req, res, 403, { error: `Cannot wipe protected table: ${exists.name}` });
       }
 
       const body = await readBody(req);
