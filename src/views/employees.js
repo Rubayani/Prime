@@ -1,10 +1,10 @@
-import { state, can } from '../state.js?v=12';
-import { t, bi, formatSAR } from '../i18n.js?v=12';
-import { api } from '../api.js?v=12';
-import { esc, debounce } from '../escape.js?v=12';
-import { calculateGOSI, calculateShiftDurationHours } from '../helpers.js?v=12';
-import { renderTable, statusBadge, badge } from '../components/table.js?v=12';
-import { openModal, closeModal, showToast } from '../components/modal.js?v=12';
+import { state, can } from '../state.js?v=13';
+import { t, bi, formatSAR, formatTime12 } from '../i18n.js?v=13';
+import { api } from '../api.js?v=13';
+import { esc, debounce } from '../escape.js?v=13';
+import { calculateGOSI, calculateShiftDurationHours } from '../helpers.js?v=13';
+import { renderTable, statusBadge, badge } from '../components/table.js?v=13';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=13';
 
 let searchQuery = '';
 let statusFilter = 'all';
@@ -12,7 +12,7 @@ let shiftFilter = 'all';
 
 function formatShiftOption(s) {
   const hrs = calculateShiftDurationHours(s.start_time, s.end_time);
-  return `${bi(s.name_ar, s.name_en)} (${esc(s.start_time)}–${esc(s.end_time)} · ${hrs}h)`;
+  return `${bi(s.name_ar, s.name_en)} (${esc(formatTime12(s.start_time))}–${esc(formatTime12(s.end_time))} · ${hrs}h)`;
 }
 
 function openEditEmployeeModal(emp) {
@@ -194,7 +194,7 @@ export function renderEmployees() {
           if (!sh) return `<span class="text-xs text-ink-muted">${t('shift.unassigned')}</span>`;
           return `
             <div class="text-xs font-medium text-ink">${bi(sh.name_ar, sh.name_en)}</div>
-            <div class="text-[11px] text-ink-muted ltr-num">${esc(sh.start_time)} – ${esc(sh.end_time)}</div>
+            <div class="text-[11px] text-ink-muted ltr-num">${esc(formatTime12(sh.start_time))} – ${esc(formatTime12(sh.end_time))}</div>
           `;
         },
       },

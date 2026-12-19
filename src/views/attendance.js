@@ -1,10 +1,10 @@
-import { state, can } from '../state.js?v=12';
-import { t, bi } from '../i18n.js?v=12';
-import { api } from '../api.js?v=12';
-import { esc, debounce } from '../escape.js?v=12';
-import { calculateShiftDurationHours } from '../helpers.js?v=12';
-import { renderTable, statusBadge, badge } from '../components/table.js?v=12';
-import { openModal, closeModal, showToast } from '../components/modal.js?v=12';
+import { state, can } from '../state.js?v=13';
+import { t, bi, formatTime12 } from '../i18n.js?v=13';
+import { api } from '../api.js?v=13';
+import { esc, debounce } from '../escape.js?v=13';
+import { calculateShiftDurationHours } from '../helpers.js?v=13';
+import { renderTable, statusBadge, badge } from '../components/table.js?v=13';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=13';
 
 function getRiyadhDate(offsetDays = 0) {
   const d = new Date(Date.now() + 3 * 3600 * 1000 + offsetDays * 86400 * 1000);
@@ -123,7 +123,7 @@ export function renderAttendance() {
         label: t('shift.label'),
         render: (r) =>
           r.shift
-            ? `<div class="text-xs font-medium">${bi(r.shift.name_ar, r.shift.name_en)}</div><div class="text-[11px] text-ink-muted ltr-num">${esc(r.shift.start_time)}–${esc(r.shift.end_time)}</div>`
+            ? `<div class="text-xs font-medium">${bi(r.shift.name_ar, r.shift.name_en)}</div><div class="text-[11px] text-ink-muted ltr-num">${esc(formatTime12(r.shift.start_time))} – ${esc(formatTime12(r.shift.end_time))}</div>`
             : '<span class="text-xs text-ink-muted">—</span>',
       },
       {
@@ -136,8 +136,8 @@ export function renderAttendance() {
           `;
         },
       },
-      { label: t('att.checkin'), render: (r) => `<span class="ltr-num font-medium">${r.log ? esc(r.log.check_in) : '—'}</span>` },
-      { label: t('att.checkout'), render: (r) => `<span class="ltr-num">${r.log ? esc(r.log.check_out) : '—'}</span>` },
+      { label: t('att.checkin'), render: (r) => `<span class="ltr-num font-medium">${r.log ? esc(formatTime12(r.log.check_in)) : '—'}</span>` },
+      { label: t('att.checkout'), render: (r) => `<span class="ltr-num">${r.log ? esc(formatTime12(r.log.check_out)) : '—'}</span>` },
       {
         label: t('att.late'),
         render: (r) =>
@@ -210,7 +210,7 @@ export function renderAttendance() {
               <div>
                 <span class="font-medium text-ink">${esc(u.bio_name || '—')}</span>
                 <span class="ltr-num text-ink-muted mr-2">#${esc(u.biotime_code)}</span>
-                <span class="ltr-num text-ink-muted mr-2">${esc(u.check_in)} – ${esc(u.check_out)}</span>
+                <span class="ltr-num text-ink-muted mr-2">${esc(formatTime12(u.check_in))} – ${esc(formatTime12(u.check_out))}</span>
                 ${u.terminal_alias ? badge(esc(u.terminal_alias), 'info') : ''}
               </div>
               <button type="button" data-link-badge="${esc(u.biotime_code)}" data-link-name="${esc(u.bio_name || '')}" class="px-2.5 py-1 text-xs font-medium text-ledger bg-ledger-soft hover:bg-emerald-100 rounded cursor-pointer">${t('att.link_emp')}</button>

@@ -1,5 +1,5 @@
 // Reusable Swiss Modal + Toast notifications (XSS-hardened, Dark-mode ready)
-import { esc } from '../escape.js?v=12';
+import { esc } from '../escape.js?v=13';
 
 export function showToast(message, type = 'success') {
   const root = document.getElementById('toast-root');

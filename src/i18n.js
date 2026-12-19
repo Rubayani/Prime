@@ -1,5 +1,5 @@
-import { state } from './state.js?v=12';
-import { esc } from './escape.js?v=12';
+import { state } from './state.js?v=13';
+import { esc } from './escape.js?v=13';
 
 const dict = {
   // Brand & Shell
@@ -324,4 +324,16 @@ export function formatSAR(amount) {
 
 export function formatNumber(num) {
   return `<span class="ltr-num">${Number(num || 0).toLocaleString('en-US')}</span>`;
+}
+
+export function formatTime12(hm) {
+  const s = String(hm || '').trim();
+  const m = s.match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return s || '—';
+  let h = Number(m[1]);
+  const min = m[2];
+  const isPm = h >= 12;
+  h = h % 12 || 12;
+  const suffix = state.lang === 'en' ? (isPm ? 'PM' : 'AM') : (isPm ? 'م' : 'ص');
+  return `${h}:${min} ${suffix}`;
 }

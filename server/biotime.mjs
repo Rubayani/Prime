@@ -131,21 +131,39 @@ export function recalculateAttendanceForDates(datesSet) {
 
       for (const [code, list] of groups.entries()) {
         const first = list[0];
-        let last = list[list.length - 1];
         const emp = empByBio.get(code) || (first.employee_id ? empById.get(first.employee_id) : null);
         const shift = emp ? shiftsMap.get(emp.shift_id) : null;
 
-        let checkIn = String(first.punch_time).slice(11, 16) || '00:00';
-        let checkOut = list.length > 1 ? String(last.punch_time).slice(11, 16) : '--:--';
+        let checkIn;
+        let checkOut;
+        let inPunch = first;
 
-        // Overnight shift pairing: evening punch (>= 15:00) + next morning punch (< 11:30)
-        if (shift && isOvernightShift(shift) && checkIn >= '15:00') {
+        if (shift && isOvernightShift(shift)) {
+          // For overnight shifts (e.g. 20:00–08:00), punches < 11:30 belong to the previous night's check-out.
+          const eveningPunches = list.filter((p) => String(p.punch_time).slice(11, 16) >= '11:30');
+          if (eveningPunches.length === 0) {
+            // Only an early-morning check-out punch from yesterday exists on this date; skip creating a flipped row.
+            continue;
+          }
+          inPunch = eveningPunches[0];
+          checkIn = String(inPunch.punch_time).slice(11, 16) || '00:00';
+          checkOut = '--:--';
+
           const morningMatches = nextMorningPunches.filter((np) => String(np.biotime_code) === code);
           if (morningMatches.length > 0) {
             const outPunch = morningMatches[morningMatches.length - 1];
             checkOut = String(outPunch.punch_time).slice(11, 16);
             for (const mp of morningMatches) consumedPunchIds.add(mp.biotime_id);
+          } else if (eveningPunches.length > 1) {
+            // Multiple evening punches before midnight (e.g. left early the same evening)
+            const lastEvening = eveningPunches[eveningPunches.length - 1];
+            const lastHm = String(lastEvening.punch_time).slice(11, 16);
+            if (lastHm !== checkIn) checkOut = lastHm;
           }
+        } else {
+          const last = list[list.length - 1];
+          checkIn = String(first.punch_time).slice(11, 16) || '00:00';
+          checkOut = list.length > 1 ? String(last.punch_time).slice(11, 16) : '--:--';
         }
 
         const { late_minutes, overtime_minutes } = calculateAttendanceMetrics(checkIn, checkOut, shift);
@@ -154,8 +172,8 @@ export function recalculateAttendanceForDates(datesSet) {
         insAtt.run(
           emp ? emp.id : null,
           code,
-          first.bio_name || '',
-          first.terminal_alias || '',
+          inPunch.bio_name || first.bio_name || '',
+          inPunch.terminal_alias || first.terminal_alias || '',
           workDate,
           checkIn,
           checkOut,

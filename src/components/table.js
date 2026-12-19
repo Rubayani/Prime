@@ -1,4 +1,4 @@
-import { t } from '../i18n.js?v=12';
+import { t } from '../i18n.js?v=13';
 
 export function badge(label, tone = 'neutral') {
   const tones = {
