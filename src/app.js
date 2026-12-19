@@ -1,16 +1,16 @@
-import { state, subscribe, getToken, applyDocumentPrefs } from './state.js?v=13';
-import { api } from './api.js?v=13';
-import { esc } from './escape.js?v=13';
-import { renderShell, bindShellEvents } from './components/layout.js?v=13';
-import { renderLogin, bindLoginEvents } from './views/login.js?v=13';
-import { renderDashboard } from './views/dashboard.js?v=13';
-import { renderEmployees, bindEmployeesEvents } from './views/employees.js?v=13';
-import { renderDocuments, bindDocumentsEvents } from './views/documents.js?v=13';
-import { renderAttendance, bindAttendanceEvents } from './views/attendance.js?v=13';
-import { renderLeaves, bindLeavesEvents } from './views/leaves.js?v=13';
-import { renderLoans, bindLoansEvents } from './views/loans.js?v=13';
-import { renderPayroll, bindPayrollEvents } from './views/payroll.js?v=13';
-import { renderSettings, bindSettingsEvents } from './views/settings.js?v=13';
+import { state, subscribe, getToken, applyDocumentPrefs } from './state.js?v=14';
+import { api } from './api.js?v=14';
+import { esc } from './escape.js?v=14';
+import { renderShell, bindShellEvents } from './components/layout.js?v=14';
+import { renderLogin, bindLoginEvents } from './views/login.js?v=14';
+import { renderDashboard } from './views/dashboard.js?v=14';
+import { renderEmployees, bindEmployeesEvents } from './views/employees.js?v=14';
+import { renderDocuments, bindDocumentsEvents } from './views/documents.js?v=14';
+import { renderAttendance, bindAttendanceEvents } from './views/attendance.js?v=14';
+import { renderLeaves, bindLeavesEvents } from './views/leaves.js?v=14';
+import { renderLoans, bindLoansEvents } from './views/loans.js?v=14';
+import { renderPayroll, bindPayrollEvents } from './views/payroll.js?v=14';
+import { renderSettings, bindSettingsEvents } from './views/settings.js?v=14';
 
 const ROUTES = {
   dashboard: { title: 'nav.dashboard', render: renderDashboard },

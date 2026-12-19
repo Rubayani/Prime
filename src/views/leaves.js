@@ -1,9 +1,9 @@
-import { state, can } from '../state.js?v=13';
-import { t, bi } from '../i18n.js?v=13';
-import { api } from '../api.js?v=13';
-import { esc } from '../escape.js?v=13';
-import { renderTable, statusBadge, badge } from '../components/table.js?v=13';
-import { openModal, closeModal, showToast } from '../components/modal.js?v=13';
+import { state, can } from '../state.js?v=14';
+import { t, bi } from '../i18n.js?v=14';
+import { api } from '../api.js?v=14';
+import { esc } from '../escape.js?v=14';
+import { renderTable, statusBadge, badge } from '../components/table.js?v=14';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=14';
 
 export function renderLeaves() {
   if (!can('hr_leaves', 'can_view')) {
