@@ -1,8 +1,8 @@
 // Hardened Live API client connected to Prime HR SQLite backend via nginx (/HR/api)
 // Uses real PBKDF2 + 12h HS256 JWT Bearer auth and formula-safe WPS CSV export.
 
-import { state, notify, getToken, setSession, clearSession } from './state.js?v=14';
-import { safeCsvCell } from './escape.js?v=14';
+import { state, notify, getToken, setSession, clearSession } from './state.js?v=15';
+import { safeCsvCell } from './escape.js?v=15';
 
 let resolvedBase = null;
 let bootstrapPromise = null;

@@ -1,9 +1,9 @@
-import { state, can } from '../state.js?v=14';
-import { t, bi, formatSAR } from '../i18n.js?v=14';
-import { api } from '../api.js?v=14';
-import { esc } from '../escape.js?v=14';
-import { renderTable, statusBadge } from '../components/table.js?v=14';
-import { openModal, showToast } from '../components/modal.js?v=14';
+import { state, can } from '../state.js?v=15';
+import { t, bi, formatSAR } from '../i18n.js?v=15';
+import { api } from '../api.js?v=15';
+import { esc } from '../escape.js?v=15';
+import { renderTable, statusBadge } from '../components/table.js?v=15';
+import { openModal, showToast } from '../components/modal.js?v=15';
 
 export function renderPayroll() {
   if (!can('hr_payroll', 'can_view')) {

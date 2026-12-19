@@ -1,8 +1,8 @@
-import { state, setLang, toggleTheme, clearSession, can } from '../state.js?v=14';
-import { t, bi } from '../i18n.js?v=14';
-import { api } from '../api.js?v=14';
-import { esc } from '../escape.js?v=14';
-import { openModal, closeModal, showToast } from './modal.js?v=14';
+import { state, setLang, toggleTheme, clearSession, can } from '../state.js?v=15';
+import { t, bi } from '../i18n.js?v=15';
+import { api } from '../api.js?v=15';
+import { esc } from '../escape.js?v=15';
+import { openModal, closeModal, showToast } from './modal.js?v=15';
 
 const ICONS = {
   dashboard: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',

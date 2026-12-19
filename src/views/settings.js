@@ -1,10 +1,10 @@
-import { state, can } from '../state.js?v=14';
-import { t, bi, formatTime12 } from '../i18n.js?v=14';
-import { api } from '../api.js?v=14';
-import { esc } from '../escape.js?v=14';
-import { calculateShiftDurationHours, isOvernightShift } from '../helpers.js?v=14';
-import { renderTable, badge, statusBadge } from '../components/table.js?v=14';
-import { openModal, closeModal, showToast } from '../components/modal.js?v=14';
+import { state, can } from '../state.js?v=15';
+import { t, bi, formatTimeRange12 } from '../i18n.js?v=15';
+import { api } from '../api.js?v=15';
+import { esc } from '../escape.js?v=15';
+import { calculateShiftDurationHours, isOvernightShift } from '../helpers.js?v=15';
+import { renderTable, badge, statusBadge } from '../components/table.js?v=15';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=15';
 
 let bioCache = null; // { employees, areas, departments }
 let bioSearch = '';
@@ -273,7 +273,7 @@ export function renderSettings() {
       },
       {
         label: `${t('shift.start')} — ${t('shift.end')}`,
-        render: (s) => `<span class="ltr-num font-medium text-pine-900">${esc(formatTime12(s.start_time))} – ${esc(formatTime12(s.end_time))}</span>`,
+        render: (s) => `<span class="font-medium text-pine-900">${formatTimeRange12(s.start_time, s.end_time)}</span>`,
       },
       {
         label: t('shift.duration'),

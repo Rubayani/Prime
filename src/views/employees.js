@@ -1,10 +1,10 @@
-import { state, can } from '../state.js?v=14';
-import { t, bi, formatSAR, formatTime12 } from '../i18n.js?v=14';
-import { api } from '../api.js?v=14';
-import { esc, debounce } from '../escape.js?v=14';
-import { calculateGOSI, calculateShiftDurationHours } from '../helpers.js?v=14';
-import { renderTable, statusBadge, badge } from '../components/table.js?v=14';
-import { openModal, closeModal, showToast } from '../components/modal.js?v=14';
+import { state, can } from '../state.js?v=15';
+import { t, bi, formatSAR, formatTime12, formatTimeRange12 } from '../i18n.js?v=15';
+import { api } from '../api.js?v=15';
+import { esc, debounce } from '../escape.js?v=15';
+import { calculateGOSI, calculateShiftDurationHours } from '../helpers.js?v=15';
+import { renderTable, statusBadge, badge } from '../components/table.js?v=15';
+import { openModal, closeModal, showToast } from '../components/modal.js?v=15';
 
 let searchQuery = '';
 let statusFilter = 'all';
@@ -194,7 +194,7 @@ export function renderEmployees() {
           if (!sh) return `<span class="text-xs text-ink-muted">${t('shift.unassigned')}</span>`;
           return `
             <div class="text-xs font-medium text-ink">${bi(sh.name_ar, sh.name_en)}</div>
-            <div class="text-[11px] text-ink-muted ltr-num">${esc(formatTime12(sh.start_time))} – ${esc(formatTime12(sh.end_time))}</div>
+            <div class="text-[11px] text-ink-muted">${formatTimeRange12(sh.start_time, sh.end_time)}</div>
           `;
         },
       },

@@ -1,7 +1,7 @@
-import { state, setLang, toggleTheme } from '../state.js?v=14';
-import { t } from '../i18n.js?v=14';
-import { api } from '../api.js?v=14';
-import { esc } from '../escape.js?v=14';
+import { state, setLang, toggleTheme } from '../state.js?v=15';
+import { t } from '../i18n.js?v=15';
+import { api } from '../api.js?v=15';
+import { esc } from '../escape.js?v=15';
 
 export function renderLogin() {
   const isSetup = Boolean(state.setupRequired);

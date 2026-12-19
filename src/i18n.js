@@ -1,5 +1,5 @@
-import { state } from './state.js?v=14';
-import { esc } from './escape.js?v=14';
+import { state } from './state.js?v=15';
+import { esc } from './escape.js?v=15';
 
 const dict = {
   // Brand & Shell
@@ -334,6 +334,26 @@ export function formatTime12(hm) {
   const min = m[2];
   const isPm = h >= 12;
   h = h % 12 || 12;
+  const hh = String(h).padStart(2, '0');
   const suffix = state.lang === 'en' ? (isPm ? 'PM' : 'AM') : (isPm ? 'م' : 'ص');
-  return `${h}:${min} ${suffix}`;
+  return `${hh}:${min} ${suffix}`;
+}
+
+export function formatTime12Html(hm) {
+  const s = String(hm || '').trim();
+  const m = s.match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return `<span class="ltr-num text-ink-muted">${esc(s || '—')}</span>`;
+  let h = Number(m[1]);
+  const min = m[2];
+  const isPm = h >= 12;
+  h = h % 12 || 12;
+  const hh = String(h).padStart(2, '0');
+  const suffix = state.lang === 'en' ? (isPm ? 'PM' : 'AM') : (isPm ? 'م' : 'ص');
+  const dir = state.lang === 'en' ? 'ltr' : 'rtl';
+  return `<span class="inline-flex items-baseline gap-1 whitespace-nowrap" dir="${dir}"><span class="ltr-num">${hh}:${min}</span><span class="text-[11px] opacity-85">${suffix}</span></span>`;
+}
+
+export function formatTimeRange12(startHm, endHm) {
+  const dir = state.lang === 'en' ? 'ltr' : 'rtl';
+  return `<span class="inline-flex items-center gap-2 whitespace-nowrap" dir="${dir}">${formatTime12Html(startHm)}<span class="text-ink-muted">–</span>${formatTime12Html(endHm)}</span>`;
 }
